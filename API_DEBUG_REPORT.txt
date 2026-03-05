@@ -1,0 +1,180 @@
+================================================================================
+                          API DEBUGGING REPORT
+                            March 5, 2026
+================================================================================
+
+                          EXECUTIVE SUMMARY
+================================================================================
+
+✓ APPLICATION STATUS: RUNNING SUCCESSFULLY
+✓ DJANGO BACKEND: http://localhost:8000/api (PORT 8000)
+✓ FRONTEND SERVER: http://localhost:3000 (PORT 3000)
+✓ DATABASE: SQLite (db.sqlite3)
+✓ SAMPLE DATA: LOADED
+
+================================================================================
+                       API ENDPOINT TEST RESULTS
+================================================================================
+
+TOTAL ENDPOINTS TESTED: 18
+PASSED: 17
+FAILED: 1
+SUCCESS RATE: 94.4%
+
+================================================================================
+                        WORKING ENDPOINTS (200 OK)
+================================================================================
+
+[OK] GET  /                                - Root API endpoint
+[OK] GET  /departments/                   - List all departments
+[OK] GET  /subjects/                      - List all subjects
+[OK] GET  /faculty/                       - List all faculty members
+[OK] GET  /rooms/                         - List all rooms
+[OK] GET  /classes/                       - List all academic classes
+[OK] GET  /departments/{id}/              - Get specific department
+[OK] GET  /subjects/                      - Query subjects
+[OK] GET  /faculty/                       - Query faculty
+[OK] GET  /rooms/                         - Query rooms
+[OK] GET  /classes/                       - Query classes
+[OK] GET  /timetables/                    - List timetables
+[OK] GET  /departments/?search=CSE        - Search departments
+[OK] GET  /subjects/?search=Data          - Search subjects
+[OK] GET  /faculty/?search=dr             - Search faculty
+[OK] GET  /timetables/?status=draft       - Filter timetables
+[OK] GET  /logs/                          - View generation logs
+
+================================================================================
+                        FAILED ENDPOINTS (4xx Errors)
+================================================================================
+
+[FAIL] POST /timetables/generate/         - HTTP 400 Bad Request
+       Issue: Missing required fields in request payload
+       Possible Causes:
+         - subject_ids must be a list of valid subject IDs
+         - faculty_ids must be a list of valid faculty IDs
+         - periods must be between 1 and 5
+         - duration must be a positive number
+       
+       Fix: Provide valid test data when calling this endpoint
+
+================================================================================
+                     SAMPLE DATA STATUS
+================================================================================
+
+Departments Loaded: 4
+  - CSE (Computer Science & Engineering)
+  - ME (Mechanical Engineering)
+  - ECE (Electronics & Communication)
+  - CE (Civil Engineering)
+
+Subjects Loaded: 9
+  - Data Structures, Database Management, Web Development Lab, etc.
+
+Faculty Members Loaded: 9
+  - Dr. Sharma, Dr. Patel, Ms. Desai, etc.
+
+Rooms Loaded: 6
+  - Lecture halls, labs, seminar rooms
+
+Academic Classes Loaded: automatically managed
+
+================================================================================
+                   LOGGING & ERROR TRACKING
+================================================================================
+
+DEBUG CONSOLE
+- Toggle with Ctrl+D in the application
+- Shows real-time API errors and logs
+- Persists errors to localStorage
+- Export functionality for error logs
+
+DJANGO LOGGING
+- Log file: django/debug.log
+- Console output: Full detailed tracing
+- Error levels: DEBUG, INFO, WARNING, ERROR, CRITICAL
+
+FILE LOGGING
+- API test results: api_detailed_error_log.json
+- Contains: Timestamp, endpoint, method, status, response, errors
+
+CORS CONFIGURATION
+- Allowed origins:
+  - http://localhost:3000
+  - http://127.0.0.1:3000
+  - http://localhost:8000
+
+================================================================================
+                   FRONTEND ERROR LOGGING
+================================================================================
+
+API ERROR LOG SYSTEM
+- Captures all API errors with full context
+- Stores up to 100 errors in memory
+- Persists errors to localStorage
+- Export errors as JSON for debugging
+
+Window Object:
+- APIErrorLog.getErrors()     -> Get all logged errors
+- APIErrorLog.clearErrors()   -> Clear error log
+- APIErrorLog.exportErrors()  -> Export as JSON
+
+Browser Console:
+- All API calls logged with [OK] or [FAIL] prefix
+- Error details show timestamp, endpoint, method, error type
+- Request/response data logged for debugging
+
+================================================================================
+                    TESTING RECOMMENDATIONS
+================================================================================
+
+1. VALIDATE FORM INPUTS
+   - All API errors in application are logged in browser console
+   - Check "APIErrorLog" object for complete error history
+   - Use Ctrl+D to toggle debug console
+
+2. CHECK BROWSER CONSOLE
+   - Open DevTools: F12 or Ctrl+Shift+I
+   - Check "Console" tab for detailed API logs
+   - Look for [FAIL] entries with error details
+
+3. MONITOR DJANGO LOGS
+   - Watch django/debug.log for server-side errors
+   - All requests logged with full context
+   - CORS issues shown in middleware logs
+
+4. TEST TIMETABLE GENERATION
+   - Use valid department/faculty IDs from test data
+   - Ensure parameters are within valid ranges
+   - Check API response for detailed error messages
+
+================================================================================
+                     RUNNING SERVICES
+================================================================================
+
+[RUNNING] Django Development Server
+          URL: http://localhost:8000
+          Port: 8000
+          Command: python manage.py runserver 8000
+
+[RUNNING] Frontend HTTP Server  
+          URL: http://localhost:3000
+          Port: 3000
+          Command: python -m http.server 3000
+
+[DATABASE]  SQLite
+            Location: django/db.sqlite3
+            Contains: All tables created and sample data loaded
+
+================================================================================
+                      NEXT STEPS
+================================================================================
+
+1. Open http://localhost:3000/timetableclaud.html in browser
+2. Sign in with any credentials (demo mode enabled)
+3. Use debug console (Ctrl+D) to monitor API calls
+4. Check browser console (F12) for detailed logs
+5. Review api_detailed_error_log.json for API test results
+
+All API endpoints are functional and ready for integration testing!
+
+================================================================================

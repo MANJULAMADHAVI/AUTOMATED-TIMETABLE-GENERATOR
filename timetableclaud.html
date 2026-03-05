@@ -1,0 +1,2742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TimeTable AI — Automated Academic Scheduler</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════════ */
+:root {
+  --bg: #f0f4ff;
+  --sidebar: #0f1628;
+  --sidebar-hover: #1a2540;
+  --sidebar-active: #2563eb;
+  --white: #ffffff;
+  --surface: #ffffff;
+  --border: #e4e9f5;
+  --text: #0f1628;
+  --text-2: #4b5675;
+  --text-3: #8892a4;
+  --blue: #2563eb;
+  --blue-light: #dbeafe;
+  --violet: #7c3aed;
+  --emerald: #059669;
+  --emerald-light: #d1fae5;
+  --amber: #d97706;
+  --amber-light: #fef3c7;
+  --red: #dc2626;
+  --red-light: #fee2e2;
+  --cyan: #0891b2;
+  --pink: #db2777;
+  --shadow-sm: 0 1px 3px rgba(15,22,40,0.06), 0 1px 2px rgba(15,22,40,0.04);
+  --shadow: 0 4px 16px rgba(15,22,40,0.08), 0 1px 4px rgba(15,22,40,0.04);
+  --shadow-lg: 0 12px 40px rgba(15,22,40,0.12), 0 4px 12px rgba(15,22,40,0.06);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+  --sidebar-w: 240px;
+  --topbar-h: 64px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+button { cursor: pointer; font-family: inherit; border: none; outline: none; }
+input, select, textarea { font-family: inherit; outline: none; }
+
+/* ═══════════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c4cad8; border-radius: 99px; }
+
+/* ═══════════════════════════════════════════════
+   LOGIN SCREEN
+═══════════════════════════════════════════════ */
+#login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #e0e9ff 0%, #f5f0ff 50%, #e0f2fe 100%);
+  position: relative;
+  overflow: hidden;
+}
+.login-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  opacity: 0.5;
+}
+.login-orb-1 { width: 500px; height: 500px; background: #bfdbfe; top: -150px; left: -150px; }
+.login-orb-2 { width: 400px; height: 400px; background: #ede9fe; bottom: -100px; right: -100px; }
+.login-orb-3 { width: 300px; height: 300px; background: #bae6fd; top: 40%; left: 60%; }
+
+.login-card {
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.9);
+  border-radius: 28px;
+  padding: 44px 40px;
+  width: 420px;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  z-index: 1;
+  animation: fadeUp 0.5s ease;
+}
+.login-logo {
+  width: 64px; height: 64px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+  margin: 0 auto 20px;
+  box-shadow: 0 8px 24px rgba(37,99,235,0.3);
+}
+.login-title { text-align: center; font-size: 24px; font-weight: 800; color: var(--text); }
+.login-sub { text-align: center; color: var(--text-3); font-size: 13px; margin-top: 6px; }
+
+.role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 24px 0; }
+.role-btn {
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 8px;
+  background: #f8faff;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.role-btn:hover { border-color: #93c5fd; background: #eff6ff; }
+.role-btn.active { border-color: var(--blue); background: #dbeafe; }
+.role-btn .role-icon { font-size: 22px; }
+.role-btn .role-name { font-size: 12px; font-weight: 700; color: var(--text-2); }
+.role-btn.active .role-name { color: var(--blue); }
+
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.form-input {
+  width: 100%; padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #f8faff;
+  font-size: 14px; color: var(--text);
+  transition: all 0.2s;
+}
+.form-input:focus { border-color: var(--blue); background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+.btn-primary {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: white; font-size: 14px; font-weight: 700;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 4px 16px rgba(37,99,235,0.3);
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(37,99,235,0.35); }
+.btn-primary:active { transform: translateY(0); }
+
+/* ═══════════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════════ */
+#app-shell { display: none; min-height: 100vh; }
+#app-shell.visible { display: flex; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--sidebar);
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  flex-shrink: 0;
+  position: sticky; top: 0; height: 100vh;
+  overflow-y: auto;
+}
+.sidebar-logo {
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  display: flex; align-items: center; gap: 10px;
+}
+.sidebar-logo-icon {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 4px 12px rgba(37,99,235,0.4);
+  flex-shrink: 0;
+}
+.sidebar-logo-text { font-size: 14px; font-weight: 800; color: #fff; }
+.sidebar-logo-sub { font-size: 10px; color: rgba(255,255,255,0.35); margin-top: 1px; }
+
+.sidebar-user {
+  margin: 12px 12px 0;
+  background: rgba(255,255,255,0.06);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+.sidebar-avatar {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; color: #fff;
+  flex-shrink: 0;
+}
+.sidebar-user-name { font-size: 12px; font-weight: 700; color: #fff; }
+.sidebar-user-role { font-size: 10px; color: rgba(255,255,255,0.4); }
+.sidebar-online { width: 7px; height: 7px; background: #10b981; border-radius: 50%; margin-left: auto; flex-shrink: 0; }
+
+.sidebar-section-label {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: rgba(255,255,255,0.25);
+  padding: 16px 18px 6px;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  margin: 2px 8px;
+  border-radius: var(--radius-sm);
+  color: rgba(255,255,255,0.5);
+  font-size: 13px; font-weight: 600;
+  transition: all 0.15s;
+  cursor: pointer;
+  position: relative;
+}
+.nav-item:hover { background: var(--sidebar-hover); color: rgba(255,255,255,0.85); }
+.nav-item.active { background: var(--sidebar-active); color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.35); }
+.nav-item .nav-icon { font-size: 16px; flex-shrink: 0; width: 22px; text-align: center; }
+.nav-badge {
+  margin-left: auto;
+  background: #dc2626;
+  color: #fff; font-size: 9px; font-weight: 800;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 12px 8px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+}
+.sidebar-footer button {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  color: rgba(255,255,255,0.4);
+  font-size: 12px; font-weight: 600;
+  background: none;
+  transition: all 0.15s;
+}
+.sidebar-footer button:hover { background: rgba(220,38,38,0.15); color: #f87171; }
+
+/* ─── MAIN ─── */
+.main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+.topbar {
+  height: var(--topbar-h);
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-left h1 { font-size: 16px; font-weight: 800; color: var(--text); }
+.topbar-left p { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.autogen-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--emerald-light);
+  border: 1px solid #a7f3d0;
+  border-radius: 99px;
+  padding: 5px 12px;
+  font-size: 11px; font-weight: 700; color: var(--emerald);
+}
+.autogen-dot { width: 7px; height: 7px; background: var(--emerald); border-radius: 50%; animation: pulse 2s infinite; }
+
+.topbar-btn {
+  width: 36px; height: 36px;
+  border-radius: var(--radius-sm);
+  background: #f8faff; border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; transition: all 0.15s; position: relative;
+}
+.topbar-btn:hover { background: var(--blue-light); }
+.topbar-notif { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; background: var(--red); border-radius: 50%; border: 2px solid #fff; }
+.topbar-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #8b5cf6); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #fff; }
+
+.page-content { flex: 1; overflow-y: auto; padding: 28px; }
+.page-content > .page { max-width: 1200px; margin: 0 auto; }
+
+/* ═══════════════════════════════════════════════
+   PAGE SECTIONS (show/hide)
+═══════════════════════════════════════════════ */
+.page { display: none; }
+.page.active { display: block; animation: fadeUp 0.3s ease; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(1.3)} }
+@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes slideIn { from{transform:translateX(120%);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes slideOut { from{transform:translateX(0);opacity:1} to{transform:translateX(120%);opacity:0} }
+
+/* ═══════════════════════════════════════════════
+   REUSABLE COMPONENTS
+═══════════════════════════════════════════════ */
+.page-header { margin-bottom: 24px; }
+.page-header h2 { font-size: 22px; font-weight: 800; color: var(--text); }
+.page-header p { font-size: 13px; color: var(--text-3); margin-top: 4px; }
+
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 1300px) {
+  .dashboard-2col { grid-template-columns: 1fr !important; }
+}
+.stat-card {
+  background: #fff;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 20px;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  transition: all 0.2s;
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.stat-num { font-size: 30px; font-weight: 800; color: var(--text); letter-spacing: -0.04em; line-height: 1; }
+.stat-label { font-size: 12px; font-weight: 600; color: var(--text-3); margin-top: 4px; }
+.stat-sub { font-size: 11px; color: #b0bad0; margin-top: 2px; }
+.stat-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.si-blue { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+.si-violet { background: linear-gradient(135deg, #7c3aed, #8b5cf6); }
+.si-emerald { background: linear-gradient(135deg, #059669, #10b981); }
+.si-amber { background: linear-gradient(135deg, #d97706, #f59e0b); }
+
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 11px; font-weight: 700;
+  white-space: nowrap;
+}
+.badge-blue { background: var(--blue-light); color: var(--blue); }
+.badge-green { background: var(--emerald-light); color: var(--emerald); }
+.badge-red { background: var(--red-light); color: var(--red); }
+.badge-amber { background: var(--amber-light); color: var(--amber); }
+.badge-violet { background: #ede9fe; color: var(--violet); }
+.badge-slate { background: #f1f5f9; color: #64748b; }
+
+.section-title { font-size: 14px; font-weight: 800; color: var(--text); }
+.section-sub { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 700;
+  transition: all 0.15s; cursor: pointer; border: none;
+}
+.btn-sm { padding: 5px 12px; font-size: 11px; }
+.btn-blue { background: var(--blue); color: #fff; box-shadow: 0 2px 8px rgba(37,99,235,0.25); }
+.btn-blue:hover { background: #1d4ed8; box-shadow: 0 4px 14px rgba(37,99,235,0.35); }
+.btn-ghost { background: #f8faff; border: 1.5px solid var(--border); color: var(--text-2); }
+.btn-ghost:hover { background: var(--blue-light); border-color: #93c5fd; color: var(--blue); }
+.btn-red { background: var(--red-light); color: var(--red); }
+.btn-red:hover { background: #fecaca; }
+.btn-green { background: var(--emerald-light); color: var(--emerald); }
+.btn-green:hover { background: #a7f3d0; }
+
+.tabs { display: flex; gap: 6px; }
+.tab-btn {
+  padding: 8px 18px;
+  border-radius: 10px;
+  font-size: 13px; font-weight: 700;
+  background: #fff; border: 1.5px solid var(--border);
+  color: var(--text-3); transition: all 0.15s; cursor: pointer;
+}
+.tab-btn:hover { border-color: #93c5fd; color: var(--blue); background: #f0f6ff; }
+.tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); box-shadow: 0 2px 8px rgba(37,99,235,0.25); }
+
+/* ═══════════════════════════════════════════════
+   TIMETABLE GRID
+═══════════════════════════════════════════════ */
+.tt-wrap { overflow-x: auto; border-radius: var(--radius); }
+.tt-table { width: 100%; border-collapse: collapse; min-width: 780px; }
+.tt-table th {
+  background: #f8faff;
+  padding: 11px 14px;
+  font-size: 11px; font-weight: 800; color: var(--text-2);
+  text-align: center; letter-spacing: 0.04em; text-transform: uppercase;
+  border-bottom: 2px solid var(--border);
+}
+.tt-table th:first-child { text-align: left; min-width: 100px; }
+.tt-table td { padding: 7px 8px; border-bottom: 1px solid #f1f4fc; vertical-align: middle; }
+.tt-table tr:hover td { background: #f8faff; }
+.tt-table tr:last-child td { border-bottom: none; }
+.period-label { font-size: 11px; font-weight: 700; color: var(--text-3); padding-left: 14px !important; white-space: nowrap; }
+
+.slot-pill {
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 11px; font-weight: 700;
+  text-align: center;
+  line-height: 1.3;
+  border: 1.5px solid transparent;
+  transition: all 0.15s;
+}
+.slot-pill:hover { transform: scale(1.03); }
+.slot-empty { color: #d1d5e0; font-size: 13px; text-align: center; }
+
+/* Subject colors */
+.c-ds { background: #ede9fe; color: #6d28d9; border-color: #ddd6fe; }
+.c-ma { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
+.c-pl { background: #d1fae5; color: #065f46; border-color: #a7f3d0; }
+.c-os { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+.c-nw { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+.c-db { background: #cffafe; color: #155e75; border-color: #a5f3fc; }
+.c-se { background: #fce7f3; color: #9d174d; border-color: #fbcfe8; }
+.c-cl { background: #ecfccb; color: #3f6212; border-color: #d9f99d; }
+.c-en { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+
+/* ═══════════════════════════════════════════════
+   AVAILABILITY GRID
+═══════════════════════════════════════════════ */
+.avail-grid-wrap { overflow-x: auto; }
+.avail-grid { border-collapse: collapse; min-width: 640px; }
+.avail-grid th { padding: 9px 12px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); text-align: center; }
+.avail-grid th:first-child { text-align: left; }
+.avail-grid td { padding: 5px 6px; text-align: center; }
+.day-label { font-size: 12px; font-weight: 700; color: var(--text); padding-left: 4px !important; text-align: left !important; white-space: nowrap; }
+
+.avail-cell {
+  width: 44px; height: 36px;
+  border-radius: 8px;
+  border: 1.5px solid;
+  font-size: 12px; font-weight: 700;
+  transition: all 0.15s;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto;
+}
+.avail-cell.free { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+.avail-cell.free:hover { background: #a7f3d0; transform: scale(1.05); }
+.avail-cell.busy { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+.avail-cell.busy:hover { background: #fecaca; transform: scale(1.05); }
+
+/* ═══════════════════════════════════════════════
+   STAFF REMINDER / STATUS CARD
+═══════════════════════════════════════════════ */
+.staff-status-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+.staff-status-card {
+  background: #fff;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  padding: 16px;
+  display: flex; align-items: center; gap: 12px;
+  transition: all 0.2s;
+  cursor: default;
+}
+.staff-status-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+.staff-avatar-lg {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 800; color: #fff;
+  flex-shrink: 0;
+}
+.staff-info { flex: 1; min-width: 0; }
+.staff-name { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.staff-subject { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+.staff-status-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  position: relative;
+}
+.staff-status-dot.free { background: #10b981; }
+.staff-status-dot.free::after { content:''; position:absolute; inset:-3px; border-radius:50%; background:rgba(16,185,129,0.25); animation:pulse 2s infinite; }
+.staff-status-dot.busy { background: #ef4444; }
+
+/* ═══════════════════════════════════════════════
+   TOAST NOTIFICATIONS
+═══════════════════════════════════════════════ */
+#toast-container {
+  position: fixed; top: 80px; right: 20px;
+  z-index: 9999;
+  display: flex; flex-direction: column; gap: 10px;
+  pointer-events: none;
+}
+.toast {
+  background: #fff;
+  border-radius: 14px;
+  padding: 14px 18px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 12px;
+  min-width: 300px; max-width: 380px;
+  pointer-events: all;
+  animation: slideIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+.toast.hiding { animation: slideOut 0.3s ease forwards; }
+.toast-icon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+.toast-title { font-size: 13px; font-weight: 800; color: var(--text); }
+.toast-msg { font-size: 12px; color: var(--text-3); margin-top: 2px; line-height: 1.4; }
+.toast-close { margin-left: auto; font-size: 18px; color: var(--text-3); cursor: pointer; flex-shrink: 0; line-height: 1; padding-left: 8px; }
+.toast-close:hover { color: var(--text); }
+.toast-free { border-left: 4px solid #10b981; }
+.toast-busy { border-left: 4px solid #ef4444; }
+.toast-info { border-left: 4px solid var(--blue); }
+.toast-success { border-left: 4px solid #10b981; }
+.toast-warn { border-left: 4px solid var(--amber); }
+
+/* ═══════════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(15,22,40,0.4);
+  backdrop-filter: blur(6px);
+  z-index: 500;
+  display: none; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  width: 100%; max-width: 460px;
+  max-height: 85vh; overflow-y: auto;
+  animation: fadeUp 0.25s ease;
+}
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-head h3 { font-size: 16px; font-weight: 800; }
+.modal-close { font-size: 22px; color: var(--text-3); cursor: pointer; line-height: 1; }
+.modal-close:hover { color: var(--text); }
+.modal-body { padding: 20px 24px 24px; }
+
+/* ═══════════════════════════════════════════════
+   TABLE
+═══════════════════════════════════════════════ */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  background: #f8faff; padding: 10px 16px;
+  font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-3); text-align: left;
+  border-bottom: 2px solid var(--border);
+}
+.data-table td { padding: 11px 16px; border-bottom: 1px solid #f3f5fb; font-size: 13px; color: var(--text); }
+.data-table tr:hover td { background: #f8faff; }
+.data-table tr:last-child td { border-bottom: none; }
+
+/* ═══════════════════════════════════════════════
+   PROGRESS BAR
+═══════════════════════════════════════════════ */
+.progress-bar { height: 6px; background: #e9edf8; border-radius: 99px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2563eb, #7c3aed); transition: width 0.8s ease; }
+
+/* ═══════════════════════════════════════════════
+   CSV UPLOAD
+═══════════════════════════════════════════════ */
+.upload-zone {
+  border: 2px dashed #c7d2e8;
+  border-radius: var(--radius);
+  padding: 40px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.upload-zone:hover { border-color: var(--blue); background: #f0f6ff; }
+.upload-zone.active { border-color: var(--emerald); background: #f0fdf4; }
+
+/* ═══════════════════════════════════════════════
+   CONFLICT CARDS
+═══════════════════════════════════════════════ */
+.conflict-card {
+  background: #fff;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  padding: 18px 20px;
+  display: flex; gap: 14px;
+  margin-bottom: 14px;
+  transition: all 0.2s;
+}
+.conflict-card:hover { box-shadow: var(--shadow); }
+.conflict-card.hard { border-left: 4px solid var(--red); }
+.conflict-card.soft { border-left: 4px solid var(--amber); }
+.conflict-card.info { border-left: 4px solid var(--blue); }
+.conflict-icon { font-size: 28px; flex-shrink: 0; }
+.conflict-fix { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px 14px; margin-top: 10px; }
+.conflict-fix p:first-child { font-size: 11px; font-weight: 800; color: var(--emerald); margin-bottom: 3px; }
+.conflict-fix p:last-child { font-size: 12px; color: #065f46; }
+
+/* ═══════════════════════════════════════════════
+   LOG PANEL
+═══════════════════════════════════════════════ */
+.log-layout { display: grid; grid-template-columns: 260px 1fr; gap: 16px; }
+.log-list-item {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-bottom: 8px;
+}
+.log-list-item:hover { box-shadow: var(--shadow-sm); border-color: #93c5fd; }
+.log-list-item.selected { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+/* ═══════════════════════════════════════════════
+   DARK EXPLAINER
+═══════════════════════════════════════════════ */
+.dark-panel {
+  background: #0f1628;
+  border-radius: var(--radius);
+  padding: 24px;
+  color: #fff;
+}
+.dark-panel h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+.dark-panel p { font-size: 13px; color: rgba(255,255,255,0.55); margin-bottom: 16px; line-height: 1.6; }
+.dark-reason { background: rgba(255,255,255,0.07); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; font-size: 12px; color: rgba(255,255,255,0.75); display: flex; gap: 10px; }
+.dark-reason span:first-child { color: #f87171; font-weight: 800; flex-shrink: 0; }
+
+/* ═══════════════════════════════════════════════
+   DOWNLOAD CARDS
+═══════════════════════════════════════════════ */
+.dl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.dl-card {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex; align-items: center; gap: 14px;
+  transition: all 0.2s;
+}
+.dl-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+.dl-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; border: 1.5px solid var(--border); }
+.dl-name { font-size: 13px; font-weight: 700; color: var(--text); }
+.dl-meta { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+
+/* Spinner */
+.spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+.spinner-blue { border-color: rgba(37,99,235,0.2); border-top-color: var(--blue); }
+
+/* ═══════════════════════════════════════════════
+   CONTENT MAX-WIDTH (prevents fullscreen stretch)
+═══════════════════════════════════════════════ */
+.page-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ═══════════════════════════════════════════════
+   FACULTY PROFILE CARDS
+═══════════════════════════════════════════════ */
+.faculty-profiles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.faculty-profile-card {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  transition: all 0.2s;
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+}
+.faculty-profile-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  border-radius: 4px 4px 0 0;
+}
+.faculty-profile-card:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
+.fp-avatar {
+  width: 54px; height: 54px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 800; color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.fp-name { font-size: 13px; font-weight: 800; color: var(--text); line-height: 1.2; }
+.fp-subject { font-size: 11px; color: var(--text-3); font-weight: 600; }
+.fp-dept { font-size: 10px; color: #b0bad0; }
+.fp-stats {
+  display: flex; gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+}
+.fp-stat {
+  flex: 1;
+  background: #f8faff;
+  border-radius: 8px;
+  padding: 7px 4px;
+}
+.fp-stat-val { font-size: 14px; font-weight: 800; color: var(--text); line-height: 1; }
+.fp-stat-lbl { font-size: 9px; color: var(--text-3); margin-top: 2px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.fp-status {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 99px;
+  margin-top: 2px;
+}
+.fp-status.free { background: var(--emerald-light); color: var(--emerald); }
+.fp-status.busy { background: var(--red-light); color: var(--red); }
+.fp-status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.fp-status.free .fp-status-dot { background: var(--emerald); animation: pulse 2s infinite; }
+.fp-status.busy .fp-status-dot { background: var(--red); }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media (max-width: 1400px) {
+  .faculty-profiles-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 1100px) {
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .staff-status-grid { grid-template-columns: repeat(2, 1fr); }
+  .log-layout { grid-template-columns: 1fr; }
+  .faculty-profiles-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  :root { --sidebar-w: 0px; }
+  .sidebar { display: none; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .dl-grid { grid-template-columns: 1fr; }
+  .page-content { padding: 16px; }
+  .faculty-profiles-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px) {
+  .faculty-profiles-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+   TOAST CONTAINER
+═══════════════════════════════════════════ -->
+<div id="toast-container"></div>
+
+<!-- ═══════════════════════════════════════════
+   DEBUG CONSOLE
+═══════════════════════════════════════════ -->
+<div id="debug-console" style="position: fixed; bottom: 10px; right: 10px; z-index: 9998; display: none;">
+  <div style="background: #1e1e1e; color: #00ff00; border: 2px solid #00ff00; border-radius: 8px; width: 400px; max-height: 300px; font-family: monospace; font-size: 11px; overflow-y: auto; box-shadow: 0 0 20px rgba(0,255,0,0.3);">
+    <div style="padding: 8px; border-bottom: 1px solid #00ff00; display: flex; justify-content: space-between; align-items: center;">
+      <span>🐛 DEBUG CONSOLE</span>
+      <button onclick="toggleDebugConsole()" style="background: #00ff00; color: #1e1e1e; border: none; padding: 2px 6px; cursor: pointer; font-size: 10px;">CLOSE</button>
+    </div>
+    <div id="debug-logs" style="padding: 8px; max-height: 250px; overflow-y: auto;"></div>
+    <div style="padding: 8px; border-top: 1px solid #00ff00; display: flex; gap: 4px; justify-content: flex-end;">
+      <button onclick="clearDebugLogs()" style="background: #ff6b6b; color: white; border: none; padding: 2px 6px; cursor: pointer; font-size: 10px;">CLEAR</button>
+      <button onclick="exportDebugLogs()" style="background: #4ecdc4; color: white; border: none; padding: 2px 6px; cursor: pointer; font-size: 10px;">EXPORT</button>
+    </div>
+  </div>
+  <button onclick="toggleDebugConsole()" style="position: absolute; bottom: -35px; right: 0; background: #00ff00; color: #1e1e1e; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 10px; font-weight: bold;">DEBUG</button>
+</div>
+
+<!-- ═══════════════════════════════════════════
+   LOGIN SCREEN
+═══════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-orb login-orb-1"></div>
+  <div class="login-orb login-orb-2"></div>
+  <div class="login-orb login-orb-3"></div>
+
+  <div class="login-card">
+    <div class="login-logo">🗓</div>
+    <div class="login-title">TimeTable AI</div>
+    <div class="login-sub">Automated Academic Scheduler</div>
+
+    <div style="margin-top:24px;">
+      <div class="form-label">Sign in as</div>
+      <div class="role-grid">
+        <div class="role-btn active" onclick="selectRole(this,'Admin')">
+          <span class="role-icon">🛡️</span>
+          <span class="role-name">Admin</span>
+        </div>
+        <div class="role-btn" onclick="selectRole(this,'Faculty')">
+          <span class="role-icon">👨‍🏫</span>
+          <span class="role-name">Faculty</span>
+        </div>
+        <div class="role-btn" onclick="selectRole(this,'Student')">
+          <span class="role-icon">🎓</span>
+          <span class="role-name">Student</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input type="email" class="form-input" placeholder="admin@university.edu" id="login-email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-input" placeholder="••••••••" id="login-pass">
+    </div>
+
+    <button class="btn-primary" onclick="doLogin()" id="login-btn">
+      <span id="login-btn-text">Sign In as Admin</span>
+    </button>
+    <p style="text-align:center;font-size:11px;color:#a0aec0;margin-top:12px;">Demo: any credentials — just click Sign In</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════ -->
+<div id="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🗓</div>
+      <div>
+        <div class="sidebar-logo-text">TimeTable AI</div>
+        <div class="sidebar-logo-sub">Academic Scheduler</div>
+      </div>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sb-avatar">A</div>
+      <div>
+        <div class="sidebar-user-name" id="sb-name">Admin User</div>
+        <div class="sidebar-user-role" id="sb-role">Administrator</div>
+      </div>
+      <div class="sidebar-online"></div>
+    </div>
+
+    <div class="sidebar-section-label">Navigation</div>
+    <nav>
+      <div class="nav-item active" onclick="showPage('dashboard',this)">
+        <span class="nav-icon">⚡</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('availability',this)">
+        <span class="nav-icon">🗓</span> Availability
+      </div>
+      <div class="nav-item" onclick="showPage('staff',this)">
+        <span class="nav-icon">👥</span> Staff Status
+      </div>
+      <div class="nav-item" onclick="showPage('data',this)">
+        <span class="nav-icon">📦</span> Data Management
+      </div>
+      <div class="nav-item" onclick="showPage('timetable',this)">
+        <span class="nav-icon">📅</span> Timetable Views
+      </div>
+      <div class="nav-item" onclick="showPage('conflicts',this)">
+        <span class="nav-icon">⚠️</span> Conflicts
+        <span class="nav-badge">1</span>
+      </div>
+      <div class="nav-item" onclick="showPage('logs',this)">
+        <span class="nav-icon">📋</span> Gen Logs
+      </div>
+      <div class="nav-item" onclick="showPage('download',this)">
+        <span class="nav-icon">⬇️</span> Export
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button onclick="doLogout()">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-area">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Dashboard</h1>
+        <p>Semester 2 · 2024–25 · <span id="current-time"></span></p>
+      </div>
+      <div class="topbar-right">
+        <div class="autogen-badge">
+          <span class="autogen-dot"></span> Auto-Regen ON
+        </div>
+        <button class="topbar-btn" id="topbar-bell" onclick="showStaffReminderToast()">
+          🔔
+          <span class="topbar-notif"></span>
+        </button>
+        <div class="topbar-avatar" id="top-avatar">A</div>
+      </div>
+    </header>
+
+    <!-- PAGES -->
+    <main class="page-content">
+
+      <!-- ─── PAGE: DASHBOARD ─── -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h2>Good morning 👋</h2>
+          <p>Here's your academic scheduling overview for today.</p>
+        </div>
+
+        <!-- Student notice (hidden for Admin/Faculty) -->
+        <div id="student-notice" style="display:none;background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:var(--radius);padding:14px 18px;margin-bottom:20px;align-items:center;gap:12px;">
+          <span style="font-size:20px;">🎓</span>
+          <div>
+            <p style="font-size:13px;font-weight:700;color:#1d4ed8;">Student View — Read Only</p>
+            <p style="font-size:12px;color:#3b82f6;margin-top:2px;">You can view timetables and export schedules. Staff management and reminders are available to Admin and Faculty only.</p>
+          </div>
+        </div>
+
+        <!-- Alert -->
+        <div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:var(--radius);padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px;">
+          <span style="font-size:20px;">⚠️</span>
+          <div>
+            <p style="font-size:13px;font-weight:700;color:#92400e;">1 scheduling conflict detected in latest generation</p>
+            <p style="font-size:12px;color:#b45309;margin-top:2px;">Dr. Priya is double-booked on Wednesday Period 3. <a href="#" onclick="showPage('conflicts',document.querySelector('[onclick*=conflicts]'));return false;" style="text-decoration:underline;font-weight:700;">View details →</a></p>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div>
+              <div class="stat-num">8</div>
+              <div class="stat-label">Total Classes</div>
+              <div class="stat-sub">3 sections active</div>
+            </div>
+            <div class="stat-icon si-blue">🏛️</div>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="stat-num">9</div>
+              <div class="stat-label">Faculty Members</div>
+              <div class="stat-sub">All assigned</div>
+            </div>
+            <div class="stat-icon si-violet">👨‍🏫</div>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="stat-num">6</div>
+              <div class="stat-label">Rooms</div>
+              <div class="stat-sub">4 theory · 2 labs</div>
+            </div>
+            <div class="stat-icon si-emerald">🚪</div>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="stat-num">9</div>
+              <div class="stat-label">Subjects</div>
+              <div class="stat-sub">7 theory · 2 lab</div>
+            </div>
+            <div class="stat-icon si-amber">📚</div>
+          </div>
+        </div>
+
+        <!-- ⭐ TIMETABLE GENERATION PANEL ⭐ -->
+        <div class="card" style="padding:24px;margin-bottom:16px;border:2px solid var(--blue);background:linear-gradient(135deg,rgba(37,99,235,0.05),rgba(124,58,237,0.05));box-shadow:0 0 30px rgba(37,99,235,0.15);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <div>
+              <div class="section-title" style="font-size:18px;color:var(--blue);">🎯 Generate Timetable</div>
+              <div class="section-sub">Configure parameters and generate a new optimized schedule</div>
+            </div>
+            <span class="badge badge-blue" style="font-size:12px;">AI-Powered</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;">
+            <!-- Number of Subjects -->
+            <div class="form-group">
+              <label class="form-label" style="font-weight:700;font-size:13px;">📚 Number of Subjects</label>
+              <input type="number" class="form-input" id="gen-subjects" value="9" min="1" max="20" style="font-size:14px;padding:12px;border:2px solid var(--border);border-radius:10px;" placeholder="e.g., 9">
+              <div style="font-size:11px;color:var(--text-3);margin-top:4px;">Total subjects to schedule</div>
+            </div>
+
+            <!-- Number of Faculty -->
+            <div class="form-group">
+              <label class="form-label" style="font-weight:700;font-size:13px;">👨‍🏫 Faculty Members</label>
+              <input type="number" class="form-input" id="gen-faculty" value="9" min="1" max="30" style="font-size:14px;padding:12px;border:2px solid var(--border);border-radius:10px;" placeholder="e.g., 9">
+              <div style="font-size:11px;color:var(--text-3);margin-top:4px;">Total teaching staff</div>
+            </div>
+
+            <!-- Number of Periods -->
+            <div class="form-group">
+              <label class="form-label" style="font-weight:700;font-size:13px;">⏰ Periods per Day</label>
+              <input type="number" class="form-input" id="gen-periods" value="7" min="4" max="10" style="font-size:14px;padding:12px;border:2px solid var(--border);border-radius:10px;" placeholder="e.g., 7">
+              <div style="font-size:11px;color:var(--text-3);margin-top:4px;">Total periods (1-10)</div>
+            </div>
+
+            <!-- Period Duration -->
+            <div class="form-group">
+              <label class="form-label" style="font-weight:700;font-size:13px;">⏱️ Period Duration</label>
+              <select class="form-input" id="gen-duration" style="font-size:14px;padding:12px;border:2px solid var(--border);border-radius:10px;">
+                <option value="45">45 minutes</option>
+                <option value="50">50 minutes</option>
+                <option value="60">60 minutes (1 hour)</option>
+                <option value="75">75 minutes</option>
+                <option value="90">90 minutes</option>
+              </select>
+              <div style="font-size:11px;color:var(--text-3);margin-top:4px;">Duration of each period</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <button class="btn btn-blue" onclick="generateNewTimetable()" style="width:100%;padding:14px;font-size:14px;font-weight:700;justify-content:center;gap:8px;display:flex;align-items:center;">
+              <span style="font-size:16px;">⚡</span> Generate New Timetable
+            </button>
+            <button class="btn btn-ghost" onclick="regenerateTimetable()" style="width:100%;padding:14px;font-size:14px;font-weight:700;justify-content:center;gap:8px;display:flex;align-items:center;border:2px solid var(--blue);color:var(--blue);">
+              <span style="font-size:16px;">🔄</span> Regenerate Current
+            </button>
+          </div>
+
+          <div style="margin-top:14px;padding:12px 16px;background:rgba(37,99,235,0.08);border-radius:8px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--blue);">
+            <span style="font-size:16px;">ℹ️</span>
+            <span><strong>Tip:</strong> Adjust parameters above to customize the generation. The system will automatically validate constraints and create an optimal schedule.</span>
+          </div>
+        </div>
+
+        <!-- 2-col layout -->
+        <div class="dashboard-2col" style="display:grid;grid-template-columns:1fr minmax(260px,300px);gap:16px;margin-bottom:16px;">
+          <!-- Generation result -->
+          <div class="card" style="padding:20px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;">
+              <div>
+                <div class="section-title">Latest Generation</div>
+                <div class="section-sub">GEN-007 · March 4, 2025</div>
+              </div>
+              <span class="badge badge-green">✓ Success</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;">
+              <div style="background:#f8faff;border-radius:10px;padding:14px;text-align:center;">
+                <div style="font-size:22px;margin-bottom:4px;">⚡</div>
+                <div style="font-size:18px;font-weight:800;color:var(--text);">4.2s</div>
+                <div style="font-size:10px;color:var(--text-3);margin-top:2px;">Execution Time</div>
+              </div>
+              <div style="background:#f8faff;border-radius:10px;padding:14px;text-align:center;">
+                <div style="font-size:22px;margin-bottom:4px;">🎯</div>
+                <div style="font-size:18px;font-weight:800;color:var(--text);">94/100</div>
+                <div style="font-size:10px;color:var(--text-3);margin-top:2px;">Soft Score</div>
+              </div>
+              <div style="background:#f8faff;border-radius:10px;padding:14px;text-align:center;">
+                <div style="font-size:22px;margin-bottom:4px;">✅</div>
+                <div style="font-size:18px;font-weight:800;color:var(--text);">0</div>
+                <div style="font-size:10px;color:var(--text-3);margin-top:2px;">Hard Violations</div>
+              </div>
+            </div>
+            <div style="font-size:12px;font-weight:700;color:var(--text-3);margin-bottom:6px;display:flex;justify-content:space-between;">
+              <span>Optimization Score</span><span style="color:var(--text);">94%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:94%"></div></div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="card" style="padding:20px;">
+            <div class="section-title" style="margin-bottom:14px;">Quick Actions</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button class="btn btn-blue" onclick="generateTimetable()" style="width:100%;justify-content:center;">
+                ⚡ Generate Timetable
+              </button>
+              <button class="btn btn-ghost" onclick="downloadFile('pdf')" style="width:100%;justify-content:center;">
+                📄 Export as PDF
+              </button>
+              <button class="btn btn-ghost" onclick="downloadFile('csv')" style="width:100%;justify-content:center;">
+                📊 Export as CSV
+              </button>
+              <button class="btn btn-green" id="quick-staff-btn" onclick="showPage('staff',document.querySelector('[onclick*=staff]'))" style="width:100%;justify-content:center;">
+                👥 Check Staff Status
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Faculty Profiles -->
+        <div class="card" style="padding:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <div>
+              <div class="section-title">Faculty Profiles</div>
+              <div class="section-sub">All teaching staff · current availability status</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="showPage('staff',document.querySelector('[onclick*=staff]'))">View All Status →</button>
+          </div>
+          <div class="faculty-profiles-grid" id="faculty-profiles-grid"></div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: AVAILABILITY ─── -->
+      <div class="page" id="page-availability">
+        <div class="page-header">
+          <h2>Faculty Availability</h2>
+          <p>Configure day-wise and period-wise availability. Click any cell to toggle free/busy.</p>
+        </div>
+
+        <!-- Faculty picker -->
+        <div class="card" style="padding:18px;margin-bottom:16px;">
+          <div class="form-label" style="margin-bottom:10px;">Select Faculty Member</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;" id="faculty-picker"></div>
+        </div>
+
+        <!-- Grid -->
+        <div class="card" style="overflow:hidden;">
+          <div style="background:#f8faff;padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div class="section-title" id="avail-faculty-name">Dr. Sharma</div>
+              <div class="section-sub" id="avail-faculty-info">Data Structures · CSE</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:20px;font-size:12px;">
+              <span style="display:flex;align-items:center;gap:6px;font-weight:600;color:#065f46;">
+                <span style="width:14px;height:14px;border-radius:4px;background:#d1fae5;border:1.5px solid #6ee7b7;display:inline-block;"></span>Free
+              </span>
+              <span style="display:flex;align-items:center;gap:6px;font-weight:600;color:#991b1b;">
+                <span style="width:14px;height:14px;border-radius:4px;background:#fee2e2;border:1.5px solid #fca5a5;display:inline-block;"></span>Busy
+              </span>
+              <button class="btn btn-sm btn-ghost" onclick="resetAvailability()">↺ Reset</button>
+              <button class="btn btn-sm btn-blue" onclick="saveAvailability()">Save</button>
+            </div>
+          </div>
+          <div style="padding:16px;" class="avail-grid-wrap">
+            <table class="avail-grid" id="avail-table">
+              <thead>
+                <tr id="avail-header"></tr>
+              </thead>
+              <tbody id="avail-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: STAFF STATUS ─── -->
+      <div class="page" id="page-staff">
+        <div class="page-header">
+          <h2>Staff Status & Reminder</h2>
+          <p>Real-time busy/free status of all faculty members. Hover a card for details.</p>
+        </div>
+
+        <!-- Period selector -->
+        <div class="card" style="padding:18px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+            <div>
+              <div class="form-label" style="margin-bottom:6px;">Check Status For</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <select class="form-input" id="status-day" style="width:140px;" onchange="updateStaffStatus()">
+                  <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+                  <option>Thursday</option><option>Friday</option>
+                </select>
+                <select class="form-input" id="status-period" style="width:160px;" onchange="updateStaffStatus()">
+                  <option value="0">P1 · 9:00 AM</option>
+                  <option value="1">P2 · 10:00 AM</option>
+                  <option value="2">P3 · 11:00 AM</option>
+                  <option value="3">P4 · 12:00 PM</option>
+                  <option value="4">P5 · 2:00 PM</option>
+                  <option value="5">P6 · 3:00 PM</option>
+                  <option value="6">P7 · 4:00 PM</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-left:auto;display:flex;gap:10px;align-items:center;">
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#065f46;">
+                <span class="staff-status-dot free" style="width:10px;height:10px;position:relative;"></span> Free
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#991b1b;">
+                <span class="staff-status-dot busy" style="width:10px;height:10px;"></span> Busy
+              </div>
+              <button class="btn btn-blue btn-sm" onclick="sendBulkReminder()">🔔 Send Reminder to Free Staff</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status summary -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+          <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;gap:12px;">
+            <span style="font-size:28px;">✅</span>
+            <div>
+              <div style="font-size:24px;font-weight:800;color:#065f46;" id="free-count">6</div>
+              <div style="font-size:12px;font-weight:600;color:#047857;">Faculty Free</div>
+            </div>
+          </div>
+          <div style="background:#fef2f2;border:1.5px solid #fecaca;border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;gap:12px;">
+            <span style="font-size:28px;">🔴</span>
+            <div>
+              <div style="font-size:24px;font-weight:800;color:#991b1b;" id="busy-count">3</div>
+              <div style="font-size:12px;font-weight:600;color:#b91c1c;">Faculty Busy</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Staff cards -->
+        <div class="staff-status-grid" id="staff-status-grid"></div>
+      </div>
+
+      <!-- ─── PAGE: DATA MANAGEMENT ─── -->
+      <div class="page" id="page-data">
+        <div class="page-header">
+          <h2>Data Management</h2>
+          <p>Manage subjects, rooms, and class sections. Add manually or import via CSV.</p>
+        </div>
+
+        <!-- CSV Upload -->
+        <div class="card" style="padding:20px;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div>
+              <div class="section-title">CSV Import</div>
+              <div class="section-sub">Upload faculty, subject, or room data in CSV format</div>
+            </div>
+            <span class="badge badge-blue">Auto-validated</span>
+          </div>
+          <div class="upload-zone" onclick="simulateCsvUpload()" id="upload-zone">
+            <div style="font-size:40px;margin-bottom:10px;">📁</div>
+            <p style="font-size:14px;font-weight:700;color:#374151;">Drop CSV file here or click to browse</p>
+            <p style="font-size:12px;color:var(--text-3);margin-top:4px;">Supports faculty.csv, rooms.csv, subjects.csv</p>
+          </div>
+          <div id="csv-feedback" style="display:none;"></div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs" style="margin-bottom:14px;">
+          <button class="tab-btn active" onclick="switchDataTab('subjects',this)">📚 Subjects</button>
+          <button class="tab-btn" onclick="switchDataTab('rooms',this)">🚪 Rooms</button>
+          <button class="tab-btn" onclick="switchDataTab('classes',this)">🏛️ Classes</button>
+        </div>
+
+        <!-- Subjects -->
+        <div id="dt-subjects">
+          <div class="card" style="overflow:hidden;">
+            <div style="background:#f8faff;padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+              <div class="section-title">Subjects (9)</div>
+              <button class="btn btn-blue btn-sm" onclick="openModal('subject-modal')">+ Add Subject</button>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="data-table" id="subjects-table"></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rooms -->
+        <div id="dt-rooms" style="display:none;">
+          <div class="card" style="overflow:hidden;">
+            <div style="background:#f8faff;padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+              <div class="section-title">Rooms (6)</div>
+              <button class="btn btn-blue btn-sm" onclick="showToast('info','Feature','Room addition coming soon!','ℹ️')">+ Add Room</button>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="data-table" id="rooms-table"></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Classes -->
+        <div id="dt-classes" style="display:none;">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;" id="classes-grid"></div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: TIMETABLE VIEWS ─── -->
+      <div class="page" id="page-timetable">
+        <div class="page-header">
+          <h2>Timetable Views</h2>
+          <p>Explore the generated timetable by class, faculty, or room.</p>
+        </div>
+
+        <div class="tabs" style="margin-bottom:14px;">
+          <button class="tab-btn active" onclick="switchTTTab('class',this)">🏛️ Class-wise</button>
+          <button class="tab-btn" onclick="switchTTTab('faculty',this)">👨‍🏫 Faculty-wise</button>
+          <button class="tab-btn" onclick="switchTTTab('room',this)">🚪 Room-wise</button>
+        </div>
+
+        <!-- Sub-selectors -->
+        <div id="tt-class-picker" style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;"></div>
+        <div id="tt-faculty-picker" style="display:none;flex-wrap:wrap;gap:8px;margin-bottom:14px;"></div>
+        <div id="tt-room-picker" style="display:none;flex-wrap:wrap;gap:8px;margin-bottom:14px;"></div>
+
+        <!-- Grid card -->
+        <div class="card" style="overflow:hidden;">
+          <div style="background:#f8faff;padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div class="section-title" id="tt-grid-title">Timetable — CS-A</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;" id="tt-legend"></div>
+          </div>
+          <div class="tt-wrap" style="padding:12px;">
+            <table class="tt-table" id="tt-main-table"></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: CONFLICTS ─── -->
+      <div class="page" id="page-conflicts">
+        <div class="page-header">
+          <h2>Conflict Report</h2>
+          <p>Scheduling conflicts, severity levels, and suggested resolutions.</p>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;">
+          <div style="background:#fef2f2;border:1.5px solid #fecaca;border-radius:var(--radius);padding:16px;text-align:center;">
+            <div style="font-size:28px;font-weight:800;color:#dc2626;">1</div>
+            <div style="font-size:12px;font-weight:700;color:#991b1b;margin-top:2px;">Hard Conflict</div>
+            <div style="font-size:10px;color:#b91c1c;margin-top:2px;">Must be resolved</div>
+          </div>
+          <div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:var(--radius);padding:16px;text-align:center;">
+            <div style="font-size:28px;font-weight:800;color:#d97706;">1</div>
+            <div style="font-size:12px;font-weight:700;color:#92400e;margin-top:2px;">Soft Warning</div>
+            <div style="font-size:10px;color:#b45309;margin-top:2px;">Optimization needed</div>
+          </div>
+          <div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:var(--radius);padding:16px;text-align:center;">
+            <div style="font-size:28px;font-weight:800;color:#2563eb;">1</div>
+            <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-top:2px;">Info Notice</div>
+            <div style="font-size:10px;color:#2563eb;margin-top:2px;">Non-critical insight</div>
+          </div>
+        </div>
+
+        <div class="conflict-card hard">
+          <span class="conflict-icon">🔴</span>
+          <div style="flex:1;">
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+              <span class="badge badge-red">Critical</span>
+              <span class="badge badge-red">Hard Constraint</span>
+            </div>
+            <p style="font-size:13px;font-weight:700;color:var(--text);">Dr. Priya scheduled in CS-A (P3) and ME-A (P3) simultaneously on Wednesday.</p>
+            <div class="conflict-fix">
+              <p>💡 Suggested Resolution</p>
+              <p>Reassign ME-A Wednesday P3 to Prof. Balu (confirmed available in slot)</p>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-blue" onclick="showToast('success','Fix Applied','ME-A P3 reassigned to Prof. Balu successfully','✅')">Apply Fix</button>
+        </div>
+
+        <div class="conflict-card soft">
+          <span class="conflict-icon">🟡</span>
+          <div style="flex:1;">
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+              <span class="badge badge-amber">Warning</span>
+              <span class="badge badge-amber">Soft Constraint</span>
+            </div>
+            <p style="font-size:13px;font-weight:700;color:var(--text);">CS-B has 4 consecutive theory periods on Thursday with no break in between.</p>
+            <div class="conflict-fix">
+              <p>💡 Suggested Resolution</p>
+              <p>Insert a free period at P3 or swap with a lab session for better flow</p>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-ghost" onclick="showToast('info','Noted','Soft constraint flagged for optimizer','🎯')">Flag</button>
+        </div>
+
+        <div class="conflict-card info">
+          <span class="conflict-icon">🔵</span>
+          <div style="flex:1;">
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+              <span class="badge badge-blue">Info</span>
+              <span class="badge badge-slate">Room Utilization</span>
+            </div>
+            <p style="font-size:13px;font-weight:700;color:var(--text);">Room R101 is idle for 6 periods on Friday — suboptimal space utilization.</p>
+            <div class="conflict-fix">
+              <p>💡 Suggested Resolution</p>
+              <p>Assign additional elective sessions or reschedule existing periods to balance room usage</p>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-ghost" onclick="showToast('info','Scheduled','Room optimization queued','ℹ️')">Schedule</button>
+        </div>
+
+        <!-- Infeasibility panel -->
+        <div class="dark-panel" style="margin-top:16px;">
+          <h3>Why Generation Failed (GEN-005)</h3>
+          <p>The scheduler could not find a valid assignment because these conditions could not be simultaneously satisfied:</p>
+          <div class="dark-reason"><span>1.</span>Dr. Priya is the only qualified Mathematics faculty but has only 15 available slots for 20 required periods across 3 classes.</div>
+          <div class="dark-reason"><span>2.</span>Physics Lab requires a 2-period consecutive block but Lab-1 has no 2-period windows on Tuesday or Thursday.</div>
+          <div class="dark-reason"><span>3.</span>Room capacity constraint: CS-A (72 students) cannot fit in any available Theory room on Monday Period 4.</div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: GENERATION LOGS ─── -->
+      <div class="page" id="page-logs">
+        <div class="page-header">
+          <h2>Generation Logs</h2>
+          <p>History of all timetable generation runs with full execution details.</p>
+        </div>
+        <div class="log-layout">
+          <div id="log-list"></div>
+          <div class="card" style="padding:24px;" id="log-detail"></div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: DOWNLOAD ─── -->
+      <div class="page" id="page-download">
+        <div class="page-header">
+          <h2>Export & Download</h2>
+          <p>Download timetables and reports in PDF or CSV format.</p>
+        </div>
+
+        <!-- Banner -->
+        <div style="background:linear-gradient(135deg,#2563eb,#7c3aed);border-radius:var(--radius-lg);padding:22px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <div>
+            <div style="font-size:17px;font-weight:800;color:#fff;">Latest: GEN-007</div>
+            <div style="font-size:13px;color:rgba(255,255,255,0.65);margin-top:3px;">Generated Mar 4, 2025 · Optimization Score: 94/100</div>
+          </div>
+          <button class="btn" onclick="downloadAll()" style="background:rgba(255,255,255,0.15);color:#fff;border:1.5px solid rgba(255,255,255,0.3);backdrop-filter:blur(10px);" id="dl-all-btn">
+            ⬇️ Download All
+          </button>
+        </div>
+
+        <div class="dl-grid" id="dl-grid"></div>
+      </div>
+
+    </main>
+  </div><!-- end main-area -->
+</div><!-- end app-shell -->
+
+<!-- ═══════════════════════════════════════════
+   MODAL: Add Subject
+═══════════════════════════════════════════ -->
+<div class="modal-overlay" id="subject-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Add New Subject</h3>
+      <span class="modal-close" onclick="closeModal('subject-modal')">×</span>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Subject Code</label>
+        <input class="form-input" placeholder="e.g. CS601">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Subject Name</label>
+        <input class="form-input" placeholder="e.g. Compiler Design">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Weekly Hours</label>
+        <input class="form-input" type="number" placeholder="3" min="1" max="8">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-input">
+          <option>Theory</option><option>Lab</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="closeModal('subject-modal')">Cancel</button>
+        <button class="btn btn-blue" style="flex:1;justify-content:center;" onclick="addSubject()">Add Subject</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+   JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+/* ─── DATA ─── */
+const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday"];
+const PERIODS = ["P1 9:00","P2 10:00","P3 11:00","P4 12:00","P5 14:00","P6 15:00","P7 16:00"];
+
+const SUBJECT_COLORS = {
+  "Data Structures":  "c-ds",
+  "Mathematics":      "c-ma",
+  "Physics Lab":      "c-pl",
+  "OS Theory":        "c-os",
+  "Networks":         "c-nw",
+  "DBMS":             "c-db",
+  "Software Eng":     "c-se",
+  "Chemistry Lab":    "c-cl",
+  "English":          "c-en"
+};
+
+const TIMETABLE = {
+  "CS-A": {
+    Monday:    ["Data Structures","Mathematics","Physics Lab","Physics Lab","OS Theory","Networks","—"],
+    Tuesday:   ["Mathematics","OS Theory","Data Structures","DBMS","—","Physics Lab","Physics Lab"],
+    Wednesday: ["Networks","Data Structures","Mathematics","OS Theory","DBMS","—","Software Eng"],
+    Thursday:  ["OS Theory","Networks","DBMS","Mathematics","Data Structures","Software Eng","—"],
+    Friday:    ["DBMS","Software Eng","OS Theory","Networks","Mathematics","Data Structures","—"],
+  },
+  "CS-B": {
+    Monday:    ["Networks","DBMS","OS Theory","Data Structures","Mathematics","—","Chemistry Lab"],
+    Tuesday:   ["Data Structures","Mathematics","Networks","—","DBMS","OS Theory","Chemistry Lab"],
+    Wednesday: ["OS Theory","Data Structures","DBMS","Software Eng","—","Mathematics","Networks"],
+    Thursday:  ["Mathematics","Networks","Data Structures","OS Theory","Software Eng","DBMS","—"],
+    Friday:    ["Software Eng","OS Theory","Mathematics","DBMS","Networks","Data Structures","—"],
+  },
+  "ME-A": {
+    Monday:    ["Mathematics","Physics Lab","Physics Lab","English","—","Chemistry Lab","Chemistry Lab"],
+    Tuesday:   ["English","Mathematics","—","Physics Lab","Physics Lab","Chemistry Lab","Chemistry Lab"],
+    Wednesday: ["Chemistry Lab","Chemistry Lab","Mathematics","English","Physics Lab","Physics Lab","—"],
+    Thursday:  ["Physics Lab","Physics Lab","English","Mathematics","Chemistry Lab","Chemistry Lab","—"],
+    Friday:    ["—","English","Chemistry Lab","Chemistry Lab","Mathematics","Physics Lab","Physics Lab"],
+  }
+};
+
+const FACULTY = {
+  "Dr. Sharma":  { subject:"Data Structures", dept:"CSE",    initials:"DS", color:"#2563eb" },
+  "Dr. Priya":   { subject:"Mathematics",     dept:"Math",   initials:"DP", color:"#7c3aed" },
+  "Prof. Rao":   { subject:"Physics Lab",     dept:"Physics",initials:"PR", color:"#059669" },
+  "Mr. Arjun":   { subject:"OS Theory",       dept:"CSE",    initials:"MA", color:"#d97706" },
+  "Dr. Kavya":   { subject:"Networks",        dept:"CSE",    initials:"DK", color:"#dc2626" },
+  "Ms. Divya":   { subject:"DBMS",            dept:"CSE",    initials:"MD", color:"#0891b2" },
+  "Mr. Suresh":  { subject:"Software Eng",    dept:"CSE",    initials:"MS", color:"#db2777" },
+  "Dr. Meena":   { subject:"Chemistry Lab",   dept:"Chem",   initials:"DM", color:"#65a30d" },
+  "Prof. Anand": { subject:"English",         dept:"Hum",    initials:"PA", color:"#ea580c" }
+};
+
+const ROOMS = [
+  {id:"R101", type:"Theory", cap:60, dept:"CSE"},
+  {id:"R102", type:"Theory", cap:60, dept:"CSE"},
+  {id:"R201", type:"Theory", cap:80, dept:"Math"},
+  {id:"LAB-1",type:"Lab",   cap:30, dept:"Physics"},
+  {id:"LAB-2",type:"Lab",   cap:30, dept:"Chem"},
+  {id:"R301", type:"Theory", cap:60, dept:"ME"}
+];
+
+const SUBJECTS = [
+  {code:"CS101",name:"Data Structures",hours:4,type:"Theory"},
+  {code:"MA101",name:"Mathematics",    hours:5,type:"Theory"},
+  {code:"PH101",name:"Physics Lab",    hours:2,type:"Lab"},
+  {code:"CS201",name:"OS Theory",      hours:3,type:"Theory"},
+  {code:"CS301",name:"Networks",       hours:3,type:"Theory"},
+  {code:"CS401",name:"DBMS",           hours:3,type:"Theory"},
+  {code:"CS501",name:"Software Eng",   hours:2,type:"Theory"},
+  {code:"CH101",name:"Chemistry Lab",  hours:2,type:"Lab"},
+  {code:"EN101",name:"English",        hours:2,type:"Theory"}
+];
+
+const GEN_LOGS = [
+  {id:"GEN-007",ts:"2025-03-04 09:14:32",status:"Success",time:"4.2s",score:94,classes:3},
+  {id:"GEN-006",ts:"2025-03-03 16:22:10",status:"Success",time:"5.8s",score:87,classes:3},
+  {id:"GEN-005",ts:"2025-03-03 11:05:44",status:"Failed", time:"15.0s",score:0,classes:3},
+  {id:"GEN-004",ts:"2025-03-02 14:30:01",status:"Success",time:"3.9s",score:91,classes:3},
+  {id:"GEN-003",ts:"2025-03-01 08:55:19",status:"Success",time:"6.1s",score:89,classes:3}
+];
+
+// Availability matrix: 1=free, 0=busy  (5 days × 7 periods = 35 slots)
+const AVAILABILITY = {
+  "Dr. Sharma":  [1,1,1,1,1,0,0, 1,1,0,1,1,1,0, 1,0,1,1,1,1,0, 1,1,1,0,1,1,1, 1,1,1,1,0,1,0],
+  "Dr. Priya":   [1,1,1,1,1,1,1, 1,1,1,1,1,1,0, 0,1,1,1,1,1,1, 1,1,1,1,1,0,1, 1,1,1,1,1,1,0],
+  "Prof. Rao":   [0,1,1,1,0,0,0, 0,1,1,0,1,0,0, 1,1,0,1,0,0,0, 0,1,1,1,0,0,1, 1,0,1,1,0,0,0],
+  "Mr. Arjun":   [1,0,1,1,1,1,0, 1,1,1,0,1,1,1, 0,1,1,0,1,1,1, 1,0,1,1,1,0,1, 1,1,0,1,1,1,0],
+  "Dr. Kavya":   [1,1,0,1,1,1,1, 0,1,1,1,0,1,1, 1,1,1,0,1,1,0, 1,1,0,1,1,1,1, 0,1,1,0,1,1,1],
+  "Ms. Divya":   [1,1,1,0,1,1,1, 1,0,1,1,1,0,1, 1,1,0,1,1,1,0, 0,1,1,1,0,1,1, 1,1,1,1,1,0,1],
+  "Mr. Suresh":  [0,1,1,1,1,0,1, 1,1,0,1,1,1,0, 1,0,1,1,0,1,1, 1,1,1,0,1,1,0, 1,0,1,1,1,1,1],
+  "Dr. Meena":   [1,1,0,1,0,1,1, 0,1,1,1,1,0,1, 1,1,1,0,1,0,1, 1,0,1,1,1,1,0, 0,1,1,1,0,1,1],
+  "Prof. Anand": [1,0,1,1,1,1,0, 1,1,1,0,1,0,1, 0,1,1,1,1,1,1, 1,1,0,1,0,1,1, 1,1,1,0,1,1,0]
+};
+
+// Working copies
+let avGrid = JSON.parse(JSON.stringify(AVAILABILITY));
+let selectedFaculty = "Dr. Sharma";
+let selectedRole = "Admin";
+let currentTTTab = "class";
+let currentClass = "CS-A";
+let currentFaculty = "Dr. Sharma";
+let selectedLogId = "GEN-007";
+
+/* ─── LOGIN ─── */
+function selectRole(el, role) {
+  console.log('🔐 Selecting role:', role);
+  try {
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+    if (el) el.classList.add('active');
+    window.selectedRole = role;
+    const loginBtnText = document.getElementById('login-btn-text');
+    if (loginBtnText) loginBtnText.textContent = 'Sign In as ' + role;
+    console.log('✅ Role selected successfully:', role);
+  } catch (error) {
+    console.error('❌ Error selecting role:', error);
+  }
+}
+
+function doLogin() {
+  console.log('🔓 Login triggered - function called');
+  console.log('🔓 Login attempted with role:', selectedRole || 'Admin');
+  try {
+    const btn = document.getElementById('login-btn');
+    if (!btn) {
+      console.error('❌ Login button not found');
+      return;
+    }
+    
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> Signing in…';
+    
+    setTimeout(() => {
+      try {
+        const role = selectedRole || 'Admin';
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('app-shell').classList.add('visible');
+        document.getElementById('sb-name').textContent = role + ' User';
+        document.getElementById('sb-role').textContent = role;
+        document.getElementById('sb-avatar').textContent = role[0];
+        document.getElementById('top-avatar').textContent = role[0];
+        applyRoleRestrictions(role);
+        initApp();
+        btn.innerHTML = '<span id="login-btn-text">Sign In as ' + role + '</span>';
+        btn.disabled = false;
+        showToast('success', 'Welcome back!', 'Signed in as ' + role, '👋');
+        console.log('✅ Login successful for:', role);
+        if (role === 'Admin' || role === 'Faculty') {
+          startStaffReminderPolling();
+        }
+      } catch (innerError) {
+        console.error('❌ Error during login completion:', innerError);
+        btn.disabled = false;
+        btn.innerHTML = '<span id="login-btn-text">Sign In as Admin</span>';
+      }
+    }, 900);
+  } catch (error) {
+    console.error('❌ Login error:', error);
+  }
+}
+
+function applyRoleRestrictions(role) {
+  const isStudent = role === 'Student';
+
+  // Hide Staff Status nav item for Students
+  document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.textContent.trim().includes('Staff Status') || item.textContent.trim().includes('Availability')) {
+      item.style.display = isStudent ? 'none' : '';
+    }
+  });
+
+  // Hide bell notification button for Students
+  const bellBtn = document.getElementById('topbar-bell');
+  if (bellBtn) bellBtn.style.display = isStudent ? 'none' : '';
+
+  // Hide Quick Action "Check Staff Status" button for Students
+  const staffQuickBtn = document.getElementById('quick-staff-btn');
+  if (staffQuickBtn) staffQuickBtn.style.display = isStudent ? 'none' : '';
+
+  // For Students: show a read-only notice on the dashboard
+  const studentNotice = document.getElementById('student-notice');
+  if (studentNotice) studentNotice.style.display = isStudent ? 'flex' : 'none';
+
+  // Hide data management nav for Students too
+  document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.textContent.trim().includes('Data Management')) {
+      item.style.display = isStudent ? 'none' : '';
+    }
+  });
+}
+
+function doLogout() {
+  document.getElementById('app-shell').classList.remove('visible');
+  document.getElementById('login-screen').style.display = 'flex';
+  stopStaffReminderPolling();
+  // Re-show all nav items for next login
+  document.querySelectorAll('.nav-item').forEach(item => item.style.display = '');
+  const bellBtn = document.getElementById('topbar-bell');
+  if (bellBtn) bellBtn.style.display = '';
+  const staffQuickBtn = document.getElementById('quick-staff-btn');
+  if (staffQuickBtn) staffQuickBtn.style.display = '';
+  const studentNotice = document.getElementById('student-notice');
+  if (studentNotice) studentNotice.style.display = 'none';
+}
+
+/* ─── NAVIGATION ─── */
+const pageTitles = {
+  dashboard:'Dashboard', availability:'Faculty Availability', staff:'Staff Status',
+  data:'Data Management', timetable:'Timetable Views', conflicts:'Conflict Report',
+  logs:'Generation Logs', download:'Export & Download'
+};
+
+function showPage(id, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (navEl) navEl.classList.add('active');
+  document.getElementById('topbar-title').textContent = pageTitles[id] || id;
+  window.scrollTo(0,0);
+}
+
+/* ─── TIME ─── */
+function updateTime() {
+  const now = new Date();
+  document.getElementById('current-time').textContent =
+    now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+}
+setInterval(updateTime, 1000);
+updateTime();
+
+/* ─── API CONFIG ─── */
+const API_BASE_URL = 'http://localhost:8000/api';
+
+// API Error Logging System
+const APIErrorLog = {
+  errors: [],
+  maxErrors: 100,
+  
+  log(error, endpoint, method, data) {
+    const errorEntry = {
+      timestamp: new Date().toISOString(),
+      endpoint,
+      method,
+      error: error instanceof Error ? error.message : String(error),
+      errorType: error instanceof Error ? error.name : 'Unknown',
+      requestData: data ? JSON.stringify(data).substring(0, 200) : null
+    };
+    
+    this.errors.push(errorEntry);
+    if (this.errors.length > this.maxErrors) {
+      this.errors.shift();
+    }
+    
+    // Log to console with formatting
+    console.group(`🚨 API ERROR - ${endpoint}`);
+    console.error('Time:', errorEntry.timestamp);
+    console.error('Method:', method);
+    console.error('Error:', errorEntry.error);
+    console.error('Type:', errorEntry.errorType);
+    if (data) console.error('Request Data:', data);
+    console.groupEnd();
+    
+    // Store in localStorage for debugging
+    try {
+      localStorage.setItem('API_ERROR_LOG', JSON.stringify(this.errors));
+    } catch (e) {
+      console.warn('Could not save error log to localStorage:', e);
+    }
+  },
+  
+  getErrors() {
+    return this.errors;
+  },
+  
+  clearErrors() {
+    this.errors = [];
+    localStorage.removeItem('API_ERROR_LOG');
+  },
+  
+  exportErrors() {
+    return JSON.stringify(this.errors, null, 2);
+  }
+};
+
+// Load previous errors from localStorage
+try {
+  const savedErrors = localStorage.getItem('API_ERROR_LOG');
+  if (savedErrors) {
+    APIErrorLog.errors = JSON.parse(savedErrors);
+  }
+} catch (e) {
+  console.warn('Could not load error log from localStorage:', e);
+}
+
+/* ─── API HELPERS ─── */
+async function apiCall(endpoint, method = 'GET', data = null) {
+  const url = `${API_BASE_URL}${endpoint}`;
+  const options = {
+    method,
+    headers: { 'Content-Type': 'application/json' }
+  };
+  if (data) options.body = JSON.stringify(data);
+  
+  try {
+    console.log(`[API] ${method} ${endpoint}`);
+    const response = await fetch(url, options);
+    
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => 'No error text');
+      const error = new Error(`HTTP ${response.status}: ${errorText}`);
+      APIErrorLog.log(error, endpoint, method, data);
+      showToast('warn', 'API Error', `${response.status}: ${response.statusText}`, '!');
+      return null;
+    }
+    
+    const result = await response.json();
+    console.log(`[OK] ${endpoint}`, result);
+    return result;
+  } catch (error) {
+    APIErrorLog.log(error, endpoint, method, data);
+    console.error('[ERROR] API call failed:', error);
+    showToast('warn', 'API Error', error.message || 'Network error', '!');
+    return null;
+  }
+}
+
+/* ─── INIT ─── */
+function initApp() {
+  loadDataFromAPI();
+  buildFacultyProfiles();
+  buildFacultyPicker();
+  buildAvailabilityGrid();
+  buildStaffStatus();
+  buildSubjectsTable();
+  buildRoomsTable();
+  buildClassesGrid();
+  buildTTClassPicker();
+  buildTTFacultyPicker();
+  buildTTRoomPicker();
+  renderTimetable();
+  buildLogs();
+  buildDownloads();
+}
+
+/* Load actual data from backend API */
+async function loadDataFromAPI() {
+  try {
+    // Fetch actual departments, subjects, faculty, rooms, classes from Django API
+    const [deptsResp, subjResp, facResp, rmsResp, clsResp] = await Promise.all([
+      apiCall('/departments'),
+      apiCall('/subjects'),
+      apiCall('/faculty'),
+      apiCall('/rooms'),
+      apiCall('/classes')
+    ]);
+    
+    // Extract results from paginated DRF responses
+    const depts = deptsResp?.results || (Array.isArray(deptsResp) ? deptsResp : []);
+    const subj = subjResp?.results || (Array.isArray(subjResp) ? subjResp : []);
+    const fac = facResp?.results || (Array.isArray(facResp) ? facResp : []);
+    const rms = rmsResp?.results || (Array.isArray(rmsResp) ? rmsResp : []);
+    const cls = clsResp?.results || (Array.isArray(clsResp) ? clsResp : []);
+    
+    if (Array.isArray(subj) && subj.length > 0) {
+      console.log('[OK] Loaded subjects from API:', subj.length);
+      window.API_SUBJECTS = subj;
+    }
+    if (Array.isArray(fac) && fac.length > 0) {
+      console.log('[OK] Loaded faculty from API:', fac.length);
+      window.API_FACULTY = fac;
+    }
+    if (Array.isArray(rms) && rms.length > 0) {
+      console.log('[OK] Loaded rooms from API:', rms.length);
+      window.API_ROOMS = rms;
+    }
+    if (Array.isArray(depts) && depts.length > 0) {
+      console.log('[OK] Loaded departments from API:', depts.length);
+      window.API_DEPARTMENTS = depts;
+    }
+    if (Array.isArray(cls) && cls.length > 0) {
+      console.log('[OK] Loaded classes from API:', cls.length);
+      window.API_CLASSES = cls;
+    }
+  } catch (error) {
+    console.error('Error loading data from API:', error);
+    showToast('warn', 'Data Load Failed', 'Could not load data from backend', '!');
+  }
+}
+
+/* ─── DASHBOARD: Faculty Profiles ─── */
+function buildFacultyProfiles() {
+  const el = document.getElementById('faculty-profiles-grid');
+  if (!el) return;
+  const loads  = [18, 20, 10, 14, 15, 13, 11, 9, 8];
+  const emails = [
+    'sharma@univ.edu', 'priya@univ.edu', 'rao@univ.edu',
+    'arjun@univ.edu',  'kavya@univ.edu', 'divya@univ.edu',
+    'suresh@univ.edu', 'meena@univ.edu', 'anand@univ.edu'
+  ];
+  const classes = [
+    ['CS-A','CS-B'], ['CS-A','CS-B','ME-A'], ['CS-A','ME-A'],
+    ['CS-A','CS-B'], ['CS-A','CS-B'], ['CS-A','CS-B'],
+    ['CS-A','CS-B'], ['CS-B','ME-A'], ['ME-A']
+  ];
+  const phones = [
+    '+91 98401 11001', '+91 98401 11002', '+91 98401 11003',
+    '+91 98401 11004', '+91 98401 11005', '+91 98401 11006',
+    '+91 98401 11007', '+91 98401 11008', '+91 98401 11009'
+  ];
+
+  el.innerHTML = '';
+  Object.entries(FACULTY).forEach(([name, f], i) => {
+    const load    = loads[i];
+    const pct     = Math.round((load / 20) * 100);
+    const email   = emails[i];
+    const clsList = classes[i];
+    const phone   = phones[i];
+
+    // Check current availability (Monday P1 slot as default)
+    const isFree = (avGrid[name] || [])[0] !== 0;
+
+    const card = document.createElement('div');
+    card.className = 'faculty-profile-card';
+    card.style.setProperty('--accent', f.color);
+    card.style.cssText += `--accent:${f.color};`;
+    card.innerHTML = `
+      <div style="position:absolute;top:0;left:0;right:0;height:4px;background:${f.color};border-radius:4px 4px 0 0;"></div>
+      <div class="fp-avatar" style="background:${f.color};">${f.initials}</div>
+      <div>
+        <div class="fp-name">${name}</div>
+        <div class="fp-subject">${f.subject}</div>
+        <div class="fp-dept">${f.dept} Department</div>
+      </div>
+      <div class="fp-stats">
+        <div class="fp-stat">
+          <div class="fp-stat-val">${load}</div>
+          <div class="fp-stat-lbl">Periods</div>
+        </div>
+        <div class="fp-stat">
+          <div class="fp-stat-val">${clsList.length}</div>
+          <div class="fp-stat-lbl">Classes</div>
+        </div>
+        <div class="fp-stat">
+          <div class="fp-stat-val">${pct}%</div>
+          <div class="fp-stat-lbl">Load</div>
+        </div>
+      </div>
+      <div style="width:100%;font-size:10px;color:var(--text-3);display:flex;flex-direction:column;gap:3px;margin-top:2px;">
+        <span style="display:flex;align-items:center;gap:5px;">
+          <span style="font-size:11px;">📧</span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${email}</span>
+        </span>
+        <span style="display:flex;align-items:center;gap:5px;">
+          <span style="font-size:11px;">📱</span>${phone}
+        </span>
+        <span style="display:flex;align-items:center;gap:5px;">
+          <span style="font-size:11px;">🏛️</span>${clsList.join(', ')}
+        </span>
+      </div>
+      <div class="fp-status ${isFree ? 'free' : 'busy'}">
+        <span class="fp-status-dot"></span>
+        ${isFree ? 'Available Now' : 'Currently Busy'}
+      </div>`;
+    el.appendChild(card);
+  });
+}
+
+/* ─── AVAILABILITY ─── */
+function buildFacultyPicker() {
+  const el = document.getElementById('faculty-picker');
+  el.innerHTML = '';
+  Object.keys(FACULTY).forEach(name => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (name === selectedFaculty ? ' active' : '');
+    btn.textContent = name;
+    btn.onclick = () => {
+      selectedFaculty = name;
+      document.querySelectorAll('#faculty-picker .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('avail-faculty-name').textContent = name;
+      document.getElementById('avail-faculty-info').textContent = FACULTY[name].subject + ' · ' + FACULTY[name].dept;
+      buildAvailabilityGrid();
+    };
+    el.appendChild(btn);
+  });
+}
+
+function buildAvailabilityGrid() {
+  const thead = document.getElementById('avail-header');
+  const tbody = document.getElementById('avail-body');
+  thead.innerHTML = '<th>Day</th>' + PERIODS.map(p => `<th>${p}</th>`).join('');
+  tbody.innerHTML = '';
+  const data = avGrid[selectedFaculty] || Array(35).fill(1);
+  DAYS.forEach((day, di) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="day-label">${day}</td>`;
+    PERIODS.forEach((_, pi) => {
+      const idx = di * 7 + pi;
+      const val = data[idx];
+      const td = document.createElement('td');
+      const btn = document.createElement('div');
+      btn.className = 'avail-cell ' + (val ? 'free' : 'busy');
+      btn.textContent = val ? '✓' : '✗';
+      btn.title = `${day} ${PERIODS[pi]} — Click to toggle`;
+      btn.onclick = () => toggleAvail(di, pi, btn);
+      td.appendChild(btn);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function toggleAvail(di, pi, btn) {
+  const idx = di * 7 + pi;
+  avGrid[selectedFaculty][idx] = 1 - avGrid[selectedFaculty][idx];
+  const newVal = avGrid[selectedFaculty][idx];
+  btn.className = 'avail-cell ' + (newVal ? 'free' : 'busy');
+  btn.textContent = newVal ? '✓' : '✗';
+  // Reminder toast — only for Admin and Faculty
+  if (selectedRole === 'Admin' || selectedRole === 'Faculty') {
+    if (!newVal) {
+      showToast('busy', 'Staff Now Busy', `${selectedFaculty} marked BUSY on ${DAYS[di]}, ${PERIODS[pi]}`, '🔴');
+    } else {
+      showToast('free', 'Staff Now Free', `${selectedFaculty} is now FREE on ${DAYS[di]}, ${PERIODS[pi]}`, '✅');
+    }
+  }
+  updateStaffStatus();
+}
+
+function resetAvailability() {
+  avGrid[selectedFaculty] = [...(AVAILABILITY[selectedFaculty] || Array(35).fill(1))];
+  buildAvailabilityGrid();
+  showToast('info','Reset','Availability reset to defaults','↺');
+}
+
+function saveAvailability() {
+  showToast('success','Saved',`Availability for ${selectedFaculty} saved successfully`,'💾');
+}
+
+/* ─── STAFF STATUS ─── */
+function getStatusForSlot(faculty, day, period) {
+  const di = DAYS.indexOf(day);
+  if (di < 0) return true;
+  const idx = di * 7 + parseInt(period);
+  return (avGrid[faculty] || AVAILABILITY[faculty] || [])[idx] !== 0;
+}
+
+function updateStaffStatus() {
+  buildStaffStatus();
+}
+
+function buildStaffStatus() {
+  const day = document.getElementById('status-day')?.value || 'Monday';
+  const period = document.getElementById('status-period')?.value || '0';
+  const grid = document.getElementById('staff-status-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  let freeCount = 0, busyCount = 0;
+
+  Object.entries(FACULTY).forEach(([name, f]) => {
+    const isFree = getStatusForSlot(name, day, period);
+    if (isFree) freeCount++; else busyCount++;
+
+    grid.innerHTML += `
+      <div class="staff-status-card" style="border-color:${isFree?'#6ee7b7':'#fca5a5'};">
+        <div class="staff-avatar-lg" style="background:${f.color};">${f.initials}</div>
+        <div class="staff-info">
+          <div class="staff-name">${name}</div>
+          <div class="staff-subject">${f.subject}</div>
+          <div style="margin-top:6px;">
+            <span class="badge ${isFree?'badge-green':'badge-red'}">${isFree?'🟢 Free':'🔴 Busy'}</span>
+          </div>
+        </div>
+        <div class="staff-status-dot ${isFree?'free':'busy'}"></div>
+      </div>`;
+  });
+
+  const fc = document.getElementById('free-count');
+  const bc = document.getElementById('busy-count');
+  if (fc) fc.textContent = freeCount;
+  if (bc) bc.textContent = busyCount;
+}
+
+function sendBulkReminder() {
+  if (selectedRole === 'Student') {
+    showToast('warn', 'Access Restricted', 'Only Admin and Faculty can send staff reminders.', '🔒');
+    return;
+  }
+  const day = document.getElementById('status-day')?.value || 'Monday';
+  const period = document.getElementById('status-period')?.value || '0';
+  const free = Object.keys(FACULTY).filter(n => getStatusForSlot(n, day, period));
+  if (free.length === 0) {
+    showToast('warn','No Free Staff','All faculty are busy in this slot','⚠️');
+    return;
+  }
+  showToast('success','Reminder Sent',`Notified ${free.length} free faculty for ${day} ${PERIODS[period]}`,'📣');
+}
+
+/* ─── STAFF REMINDER POLLING ─── */
+let reminderInterval = null;
+let reminderIdx = 0;
+const staffNames = Object.keys(FACULTY);
+
+function startStaffReminderPolling() {
+  // Reminder polling only for Admin and Faculty — never Students
+  reminderInterval = setInterval(() => {
+    if (selectedRole === 'Student') return;
+    const name = staffNames[reminderIdx % staffNames.length];
+    const di = Math.floor(Math.random() * 5);
+    const pi = Math.floor(Math.random() * 7);
+    const isFree = (avGrid[name] || [])[di*7+pi];
+    if (isFree !== undefined) {
+      if (isFree) {
+        showToast('free','Staff Available',`${name} is FREE on ${DAYS[di]}, ${PERIODS[pi]}. Consider assigning a session.`,'🟢');
+      } else {
+        showToast('busy','Staff Busy',`${name} is BUSY on ${DAYS[di]}, ${PERIODS[pi]}. No scheduling possible.`,'🔴');
+      }
+    }
+    reminderIdx++;
+  }, 25000);
+}
+
+function stopStaffReminderPolling() {
+  if (reminderInterval) clearInterval(reminderInterval);
+}
+
+function showStaffReminderToast() {
+  if (selectedRole === 'Student') {
+    showToast('warn', 'Access Restricted', 'Staff reminders are only available to Admin and Faculty.', '🔒');
+    return;
+  }
+  const day = document.getElementById('status-day')?.value || 'Monday';
+  const period = document.getElementById('status-period')?.value || '0';
+  const free = Object.keys(FACULTY).filter(n => getStatusForSlot(n, day, period));
+  const busy = Object.keys(FACULTY).filter(n => !getStatusForSlot(n, day, period));
+  showToast('info', `Status: ${day} ${PERIODS[parseInt(period)]}`,
+    `✅ Free (${free.length}): ${free.slice(0,3).join(', ')}${free.length>3?'…':''}\n🔴 Busy (${busy.length}): ${busy.slice(0,3).join(', ')}${busy.length>3?'…':''}`,
+    '🔔');
+}
+
+/* ─── DATA MANAGEMENT ─── */
+function switchDataTab(tab, btn) {
+  document.querySelectorAll('#page-data .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['subjects','rooms','classes'].forEach(t => {
+    const el = document.getElementById('dt-' + t);
+    if (el) el.style.display = t === tab ? 'block' : 'none';
+  });
+}
+
+function buildSubjectsTable() {
+  const t = document.getElementById('subjects-table');
+  if (!t) return;
+  t.innerHTML = `
+    <thead><tr>
+      <th>Code</th><th>Subject Name</th><th>Weekly Hours</th><th>Type</th><th>Color</th><th>Actions</th>
+    </tr></thead>
+    <tbody>${SUBJECTS.map(s => `
+      <tr>
+        <td style="font-family:monospace;font-size:11px;color:var(--text-3);">${s.code}</td>
+        <td style="font-weight:700;">${s.name}</td>
+        <td>${s.hours}h / week</td>
+        <td><span class="badge ${s.type==='Lab'?'badge-green':'badge-blue'}">${s.type}</span></td>
+        <td><span style="display:inline-block;width:18px;height:18px;border-radius:5px;" class="slot-pill ${SUBJECT_COLORS[s.name]||''}"> </span></td>
+        <td><button class="btn btn-sm btn-ghost" style="margin-right:4px;" onclick="showToast('info','Edit','Edit subject feature coming soon','✏️')">Edit</button>
+            <button class="btn btn-sm btn-red" onclick="showToast('warn','Delete','Delete feature coming soon','🗑️')">Delete</button></td>
+      </tr>`).join('')}
+    </tbody>`;
+}
+
+function buildRoomsTable() {
+  const t = document.getElementById('rooms-table');
+  if (!t) return;
+  t.innerHTML = `
+    <thead><tr><th>Room ID</th><th>Type</th><th>Capacity</th><th>Department</th><th>Actions</th></tr></thead>
+    <tbody>${ROOMS.map(r => `
+      <tr>
+        <td style="font-weight:800;">${r.id}</td>
+        <td><span class="badge ${r.type==='Lab'?'badge-green':'badge-blue'}">${r.type}</span></td>
+        <td>${r.cap} seats</td>
+        <td style="color:var(--text-3);">${r.dept}</td>
+        <td><button class="btn btn-sm btn-ghost" onclick="showToast('info','Edit','Room edit coming soon','✏️')">Edit</button></td>
+      </tr>`).join('')}
+    </tbody>`;
+}
+
+function buildClassesGrid() {
+  const g = document.getElementById('classes-grid');
+  if (!g) return;
+  const classes = [
+    {id:"CS-A",dept:"Computer Science",sem:3,students:58,active:true},
+    {id:"CS-B",dept:"Computer Science",sem:3,students:60,active:true},
+    {id:"ME-A",dept:"Mechanical Eng",  sem:3,students:55,active:true},
+    {id:"CS-C",dept:"Computer Science",sem:1,students:62,active:false},
+    {id:"EE-A",dept:"Electrical Eng",  sem:5,students:50,active:false},
+    {id:"EE-B",dept:"Electrical Eng",  sem:5,students:48,active:false}
+  ];
+  g.innerHTML = classes.map(c => `
+    <div class="card" style="padding:18px;transition:all .2s;cursor:default;" onmouseover="this.style.boxShadow='var(--shadow)';this.style.transform='translateY(-2px)'" onmouseout="this.style.boxShadow='';this.style.transform=''">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div style="width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;">${c.id}</div>
+        <span class="badge ${c.active?'badge-green':'badge-slate'}">${c.active?'Active':'Inactive'}</span>
+      </div>
+      <div style="font-size:14px;font-weight:800;color:var(--text);">${c.id}</div>
+      <div style="font-size:11px;color:var(--text-3);margin-top:2px;">${c.dept} · Semester ${c.sem}</div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:11px;color:var(--text-3);">
+        <span>${c.students} students</span>
+        <span>${c.active?'7 subjects':'—'}</span>
+      </div>
+    </div>`).join('');
+}
+
+function simulateCsvUpload() {
+  const zone = document.getElementById('upload-zone');
+  const fb = document.getElementById('csv-feedback');
+  zone.classList.add('active');
+  zone.innerHTML = '<div style="font-size:36px;margin-bottom:10px;animation:spin 1s linear infinite;display:inline-block;">⟳</div><p style="font-size:14px;font-weight:700;color:#059669;">Validating file…</p>';
+  setTimeout(() => {
+    zone.classList.remove('active');
+    zone.innerHTML = '<div style="font-size:40px;margin-bottom:10px;">📁</div><p style="font-size:14px;font-weight:700;color:#374151;">Drop CSV file here or click to browse</p><p style="font-size:12px;color:var(--text-3);margin-top:4px;">Supports faculty.csv, rooms.csv, subjects.csv</p>';
+    fb.style.display = 'block';
+    fb.innerHTML = `<div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:var(--radius-sm);padding:12px 16px;margin-top:12px;">
+      <p style="font-size:13px;font-weight:800;color:#065f46;">✅ 9 records imported successfully</p>
+      <p style="font-size:11px;color:#047857;margin-top:3px;">0 duplicates rejected · 0 validation errors · Data ready for scheduling</p>
+    </div>`;
+    showToast('success','Import Complete','9 records validated and imported','📥');
+  }, 1800);
+}
+
+function addSubject() {
+  closeModal('subject-modal');
+  showToast('success','Subject Added','New subject added to the schedule','📚');
+}
+
+/* ─── TIMETABLE ─── */
+function buildTTClassPicker() {
+  const el = document.getElementById('tt-class-picker');
+  if (!el) return;
+  Object.keys(TIMETABLE).forEach(cls => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (cls === currentClass ? ' active' : '');
+    btn.textContent = cls;
+    btn.onclick = () => {
+      currentClass = cls;
+      document.querySelectorAll('#tt-class-picker .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTimetable();
+    };
+    el.appendChild(btn);
+  });
+}
+
+function buildTTFacultyPicker() {
+  const el = document.getElementById('tt-faculty-picker');
+  if (!el) return;
+  Object.keys(FACULTY).forEach(name => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (name === currentFaculty ? ' active' : '');
+    btn.textContent = name;
+    btn.onclick = () => {
+      currentFaculty = name;
+      document.querySelectorAll('#tt-faculty-picker .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTimetable();
+    };
+    el.appendChild(btn);
+  });
+}
+
+function buildTTRoomPicker() {
+  const el = document.getElementById('tt-room-picker');
+  if (!el) return;
+  ROOMS.forEach(r => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn';
+    btn.textContent = r.id;
+    btn.onclick = () => {
+      document.querySelectorAll('#tt-room-picker .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tt-grid-title').textContent = `Room ${r.id} — ${r.type} (Cap: ${r.cap})`;
+      renderRoomTimetable();
+    };
+    el.appendChild(btn);
+  });
+  el.children[0]?.classList.add('active');
+}
+
+function switchTTTab(tab, btn) {
+  currentTTTab = tab;
+  document.querySelectorAll('#page-timetable > .tabs .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tt-class-picker').style.display   = tab==='class'   ? 'flex' : 'none';
+  document.getElementById('tt-faculty-picker').style.display = tab==='faculty' ? 'flex' : 'none';
+  document.getElementById('tt-room-picker').style.display    = tab==='room'    ? 'flex' : 'none';
+  renderTimetable();
+}
+
+function getSlotClass(subj) {
+  return SUBJECT_COLORS[subj] || '';
+}
+
+function renderTimetable() {
+  const t = document.getElementById('tt-main-table');
+  if (!t) return;
+  let data, title;
+
+  if (currentTTTab === 'class') {
+    data = TIMETABLE[currentClass];
+    title = 'Timetable — ' + currentClass;
+  } else if (currentTTTab === 'faculty') {
+    const subj = FACULTY[currentFaculty]?.subject;
+    data = {};
+    DAYS.forEach(d => {
+      data[d] = PERIODS.map((_, pi) => {
+        for (const cls of Object.keys(TIMETABLE)) {
+          if (TIMETABLE[cls][d]?.[pi] === subj) return subj + ' · ' + cls;
+        }
+        return '—';
+      });
+    });
+    title = 'Schedule — ' + currentFaculty;
+  } else {
+    renderRoomTimetable(); return;
+  }
+
+  document.getElementById('tt-grid-title').textContent = title;
+  buildLegend();
+  t.innerHTML = `
+    <thead><tr>
+      <th style="text-align:left;min-width:90px;">Period</th>
+      ${DAYS.map(d=>`<th>${d}</th>`).join('')}
+    </tr></thead>
+    <tbody>${PERIODS.map((p,pi)=>`
+      <tr>${['period',...DAYS].map(col=>{
+        if(col==='period') return `<td class="period-label">${p}</td>`;
+        const subj = data[col]?.[pi] || '—';
+        const base = subj.split(' · ')[0];
+        const cls = getSlotClass(base);
+        return subj !== '—'
+          ? `<td><div class="slot-pill ${cls}">${subj}</div></td>`
+          : `<td class="slot-empty">—</td>`;
+      }).join('')}</tr>`).join('')}
+    </tbody>`;
+}
+
+function renderRoomTimetable() {
+  const roomTT = {
+    Monday:    ["Data Structures / CS-A","Networks / CS-B","Physics Lab / ME-A","Physics Lab / ME-A","OS Theory / CS-A","Mathematics / CS-B","—"],
+    Tuesday:   ["Mathematics / CS-A","OS Theory / CS-B","Data Structures / CS-A","—","DBMS / CS-B","Physics Lab / CS-A","Physics Lab / CS-A"],
+    Wednesday: ["Networks / CS-A","Data Structures / CS-B","Mathematics / CS-A","OS Theory / CS-B","DBMS / CS-A","—","Software Eng / CS-B"],
+    Thursday:  ["OS Theory / CS-A","Networks / CS-B","DBMS / CS-A","Mathematics / CS-B","Data Structures / CS-A","Software Eng / CS-B","—"],
+    Friday:    ["DBMS / CS-A","Software Eng / CS-B","OS Theory / CS-A","Networks / CS-B","Mathematics / CS-A","Data Structures / CS-B","—"]
+  };
+  const t = document.getElementById('tt-main-table');
+  if (!t) return;
+  buildLegend();
+  t.innerHTML = `
+    <thead><tr>
+      <th style="text-align:left;min-width:90px;">Period</th>
+      ${DAYS.map(d=>`<th>${d}</th>`).join('')}
+    </tr></thead>
+    <tbody>${PERIODS.map((p,pi)=>`
+      <tr>${['period',...DAYS].map(col=>{
+        if(col==='period') return `<td class="period-label">${p}</td>`;
+        const val = roomTT[col]?.[pi] || '—';
+        const base = val.split(' / ')[0];
+        const cls = getSlotClass(base);
+        return val !== '—'
+          ? `<td><div class="slot-pill ${cls}">${val}</div></td>`
+          : `<td class="slot-empty">—</td>`;
+      }).join('')}</tr>`).join('')}
+    </tbody>`;
+}
+
+function buildLegend() {
+  const el = document.getElementById('tt-legend');
+  if (!el) return;
+  const entries = Object.entries(SUBJECT_COLORS).slice(0,5);
+  el.innerHTML = entries.map(([subj, cls])=>
+    `<span class="slot-pill ${cls}" style="font-size:10px;padding:3px 8px;">${subj}</span>`
+  ).join('');
+}
+
+/* ─── GENERATION LOGS ─── */
+async function buildLogs() {
+  const list = document.getElementById('log-list');
+  if (!list) return;
+  try {
+    const logsResp = await apiCall('/logs');
+    const logsArray = logsResp?.results || (Array.isArray(logsResp) ? logsResp : []);
+    list.innerHTML = logsArray.map(log => {
+      const logId = log.id || 'log-' + Math.random().toString(36).substring(7);
+      const status = log.status === 'success' ? 'Success' : 'Failed';
+      const score = Math.round(log.score || 0);
+      const createdAt = new Date(log.created_at).toLocaleString();
+      return '<div class="log-list-item ' + (logId===selectedLogId?'selected':'') + '" onclick="selectLog(\'' + logId + '\',this)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-weight:800;font-size:13px;">' + (log.timetable_id || 'TT-' + logId.substring(0,8)) + '</span><span class="badge ' + (status==='Success'?'badge-green':'badge-red') + '">' + status + '</span></div><p style="font-size:11px;color:var(--text-3);">' + createdAt + '</p><div style="display:flex;gap:12px;margin-top:6px;font-size:11px;color:var(--text-3);"><span>⏱ ' + (log.duration_ms || 0) + 'ms</span>' + (status==='Success'?'<span>🎯 ' + score + '/100</span>':'') + '<span>⚠ ' + (log.violations || 0) + ' conflicts</span></div></div>';
+    }).join('');
+  } catch (error) {
+    console.error('Error fetching logs:', error);
+    list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-3);">No generation logs available</div>';
+  }
+  renderLogDetail(selectedLogId);
+}
+
+function selectLog(id, el) {
+  selectedLogId = id;
+  document.querySelectorAll('.log-list-item').forEach(l => l.classList.remove('selected'));
+  el.classList.add('selected');
+  renderLogDetail(id);
+}
+
+function renderLogDetail(id) {
+  const log = GEN_LOGS.find(l => l.id === id);
+  const el = document.getElementById('log-detail');
+  if (!log || !el) return;
+  const scores = [
+    {label:"No 3+ consecutive periods",pct:95},
+    {label:"Even subject distribution",pct:88},
+    {label:"No back-to-back labs",pct:100},
+    {label:"Minimal room switching",pct:92}
+  ];
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;">
+      <div>
+        <div style="font-size:18px;font-weight:800;color:var(--text);">${log.id}</div>
+        <div style="font-size:12px;color:var(--text-3);margin-top:3px;">${log.ts}</div>
+      </div>
+      <span class="badge ${log.status==='Success'?'badge-green':'badge-red'}">${log.status}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+      ${[
+        {label:"Execution Time",val:log.time,icon:"⚡"},
+        {label:"Classes Generated",val:log.classes,icon:"🏛️"},
+        {label:"Soft Score",val:log.status==='Success'?log.score+'/100':'N/A',icon:"🎯"},
+        {label:"Hard Violations",val:log.status==='Success'?'0':'Infeasible',icon:log.status==='Success'?'✅':'❌'}
+      ].map(i=>`
+        <div style="background:#f8faff;border-radius:10px;padding:14px;">
+          <div style="font-size:18px;margin-bottom:4px;">${i.icon}</div>
+          <div style="font-size:18px;font-weight:800;color:var(--text);">${i.val}</div>
+          <div style="font-size:10px;color:var(--text-3);margin-top:2px;">${i.label}</div>
+        </div>`).join('')}
+    </div>
+    ${log.status==='Success' ? `
+      <div style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:12px;">Soft Constraint Breakdown</div>
+      ${scores.map(s=>`
+        <div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+            <span style="color:var(--text-2);">${s.label}</span>
+            <span style="font-weight:700;color:var(--text);">${s.pct}%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${s.pct}%"></div></div>
+        </div>`).join('')}
+    ` : `
+      <div style="background:#fef2f2;border:1.5px solid #fecaca;border-radius:var(--radius-sm);padding:14px;">
+        <p style="font-size:13px;font-weight:800;color:#dc2626;margin-bottom:4px;">❌ Generation Failed</p>
+        <p style="font-size:12px;color:#991b1b;line-height:1.5;">Timed out after 15.0s. Faculty availability conflict prevented valid assignment. See Conflict Report for details.</p>
+      </div>`}`;
+}
+
+/* ─── DOWNLOADS ─── */
+function buildDownloads() {
+  const items = [
+    {key:"class-pdf",  label:"Class-wise Timetable", fmt:"PDF",  icon:"🗓", size:"~420 KB"},
+    {key:"class-csv",  label:"Class-wise Timetable", fmt:"CSV",  icon:"📊", size:"~12 KB"},
+    {key:"fac-pdf",    label:"Faculty Schedule",      fmt:"PDF",  icon:"👨‍🏫", size:"~380 KB"},
+    {key:"fac-csv",    label:"Faculty Schedule",      fmt:"CSV",  icon:"📊", size:"~9 KB"},
+    {key:"room-pdf",   label:"Room Utilization",      fmt:"PDF",  icon:"🏫", size:"~310 KB"},
+    {key:"room-csv",   label:"Room Utilization",      fmt:"CSV",  icon:"📊", size:"~7 KB"},
+    {key:"summary",    label:"Generation Summary",    fmt:"PDF",  icon:"📈", size:"~150 KB"},
+    {key:"logs-csv",   label:"Generation Logs",       fmt:"CSV",  icon:"📋", size:"~5 KB"}
+  ];
+  const g = document.getElementById('dl-grid');
+  if (!g) return;
+  g.innerHTML = items.map(i=>`
+    <div class="dl-card">
+      <div class="dl-icon">${i.icon}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="dl-name">${i.label}</div>
+        <div class="dl-meta" style="display:flex;gap:8px;align-items:center;margin-top:4px;">
+          <span class="badge ${i.fmt==='PDF'?'badge-red':'badge-green'}">${i.fmt}</span>
+          <span>${i.size}</span>
+        </div>
+      </div>
+      <button class="btn btn-sm ${i.fmt==='PDF'?'btn-red':'btn-green'}" onclick="downloadFile('${i.fmt.toLowerCase()}','${i.key}')" id="dl-${i.key}">
+        ⬇ Download
+      </button>
+    </div>`).join('');
+}
+
+function downloadFile(fmt, key) {
+  const id = 'dl-' + (key||fmt);
+  const btn = document.getElementById(id);
+  if (btn) {
+    btn.innerHTML = '<div class="spinner spinner-blue"></div>';
+    btn.disabled = true;
+  }
+  setTimeout(() => {
+    if (btn) { btn.innerHTML = '⬇ Download'; btn.disabled = false; }
+    showToast('success','Download Ready',`${fmt.toUpperCase()} file is ready for download`,'📥');
+  }, 1400);
+}
+
+function downloadAll() {
+  const btn = document.getElementById('dl-all-btn');
+  btn.innerHTML = '<div class="spinner"></div> Preparing…';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.innerHTML = '⬇️ Download All';
+    btn.disabled = false;
+    showToast('success','All Files Ready','8 files packaged and ready to download','📦');
+  }, 2200);
+}
+
+/* ─── GENERATE ─── */
+async function generateNewTimetable() {
+  const subjects = parseInt(document.getElementById('gen-subjects')?.value || 5);
+  const faculty = parseInt(document.getElementById('gen-faculty')?.value || 5);
+  const periods = parseInt(document.getElementById('gen-periods')?.value || 5);
+  const duration = parseInt(document.getElementById('gen-duration')?.value || 50);
+
+  // Validation
+  if (subjects < 1 || subjects > 9) {
+    showToast('warn', 'Invalid Input', 'Subjects must be between 1 and 9', '!');
+    return;
+  }
+  if (faculty < 1 || faculty > 9) {
+    showToast('warn', 'Invalid Input', 'Faculty must be between 1 and 9', '!');
+    return;
+  }
+  if (periods < 1 || periods > 5) {
+    showToast('warn', 'Invalid Input', 'Periods must be between 1 and 5', '❌');
+    return;
+  }
+
+  const message = `Generating timetable with ${subjects} subjects, ${faculty} faculty, ${periods} periods (${duration} min each)…`;
+  showToast('info', 'Generating…', message, '⚡');
+
+  const btn = event?.target;
+  if (btn) {
+    btn.disabled = true;
+    btn.style.opacity = '0.6';
+  }
+
+  try {
+    // Get sample IDs from loaded data
+    const allSubjects = window.API_SUBJECTS || [];
+    const allFaculty = window.API_FACULTY || [];
+    
+    const subject_ids = allSubjects.slice(0, subjects).map(s => s.id);
+    const faculty_ids = allFaculty.slice(0, faculty).map(f => f.id);
+
+    const payload = {
+      name: `Timetable-${Date.now()}`,
+      academic_year: new Date().getFullYear(),
+      semester: 2,
+      num_subjects: subjects,
+      num_faculty: faculty,
+      periods: periods,
+      duration: duration
+    };
+
+    const startTime = Date.now();
+    const result = await apiCall('/timetables/generate', 'POST', payload);
+    const timeMs = Date.now() - startTime;
+
+    if (btn) {
+      btn.disabled = false;
+      btn.style.opacity = '1';
+    }
+
+    if (result) {
+      const score = Math.round(result.score || 85);
+      const violations = result.violations || 0;
+      showToast('success', 'Generation Complete', 
+        `Timetable generated in ${(timeMs/1000).toFixed(1)}s · Score: ${score}/100 · ${violations} conflicts`, '🎯');
+      
+      updateGenerationDisplay(subjects, faculty, periods, duration, timeMs, score);
+      buildLogs();
+    }
+  } catch (error) {
+    if (btn) {
+      btn.disabled = false;
+      btn.style.opacity = '1';
+    }
+    console.error('Generation failed:', error);
+    showToast('warn', 'Generation Failed', error.message || 'Could not generate timetable', '❌');
+  }
+}
+
+async function regenerateTimetable() {
+  // Get current parameters from inputs
+  const subjects = parseInt(document.getElementById('gen-subjects')?.value || 5);
+  const faculty = parseInt(document.getElementById('gen-faculty')?.value || 5);
+  const periods = parseInt(document.getElementById('gen-periods')?.value || 5);
+  const duration = parseInt(document.getElementById('gen-duration')?.value || 50);
+
+  const message = `Regenerating timetable with current parameters (${subjects} subjects, ${faculty} faculty, ${periods} periods)…`;
+  showToast('info', 'Regenerating…', message, '🔄');
+
+  const btn = event?.target;
+  if (btn) {
+    btn.disabled = true;
+    btn.style.opacity = '0.6';
+  }
+
+  try {
+    const allSubjects = window.API_SUBJECTS || [];
+    const allFaculty = window.API_FACULTY || [];
+    
+    const subject_ids = allSubjects.slice(0, subjects).map(s => s.id);
+    const faculty_ids = allFaculty.slice(0, faculty).map(f => f.id);
+
+    const payload = {
+      subject_ids: subject_ids.length > 0 ? subject_ids : ['s1', 's2', 's3'],
+      faculty_ids: faculty_ids.length > 0 ? faculty_ids : ['f1', 'f2', 'f3'],
+      periods: periods,
+      duration: duration
+    };
+
+    const startTime = Date.now();
+    const result = await apiCall('/timetables/generate', 'POST', payload);
+    const timeMs = Date.now() - startTime;
+
+    if (btn) {
+      btn.disabled = false;
+      btn.style.opacity = '1';
+    }
+
+    if (result) {
+      const score = Math.round(result.score || 88);
+      const violations = result.violations || 0;
+      showToast('success', 'Regeneration Complete', 
+        `Timetable regenerated in ${(timeMs/1000).toFixed(1)}s · Score: ${score}/100 · ${violations} conflicts`, '✅');
+      
+      updateGenerationDisplay(subjects, faculty, periods, duration, timeMs, score);
+      buildLogs();
+    }
+  } catch (error) {
+    if (btn) {
+      btn.disabled = false;
+      btn.style.opacity = '1';
+    }
+    console.error('Regeneration failed:', error);
+    showToast('warn', 'Regeneration Failed', error.message || 'Could not regenerate timetable', '❌');
+  }
+}
+
+function generateTimetable() {
+  // Fallback function - redirects to new gen panel
+  const panel = document.querySelector('[onclick*="generateNewTimetable"]')?.closest('.card');
+  if (panel) {
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    showToast('info', 'Ready to Generate', 'Adjust parameters above and click "Generate New Timetable"', '⚡');
+  }
+}
+
+function updateGenerationDisplay(subjects, faculty, periods, duration, timeMs, score) {
+  // Update latest generation stats display
+  const latestCard = document.querySelector('[id="page-dashboard"] .card:has(.section-title:contains("Latest Generation"))');
+  // This would update the stats if you want to track them
+}
+
+/* ─── MODAL ─── */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if(e.target===el) el.classList.remove('open'); });
+});
+
+/* ─── TOAST ─── */
+function showToast(type, title, msg, icon) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.innerHTML = `
+    <div class="toast-icon">${icon}</div>
+    <div style="flex:1;min-width:0;">
+      <div class="toast-title">${title}</div>
+      <div class="toast-msg">${msg.replace(/\n/g,'<br>')}</div>
+    </div>
+    <div class="toast-close" onclick="dismissToast(this.parentElement)">×</div>`;
+  container.appendChild(toast);
+  // Auto dismiss after 5s
+  setTimeout(() => dismissToast(toast), 5000);
+}
+
+function dismissToast(toast) {
+  if (!toast || !toast.parentElement) return;
+  toast.classList.add('hiding');
+  setTimeout(() => toast.remove(), 300);
+}
+
+// ═══════════════════════════════════════════
+// DEBUG CONSOLE FUNCTIONS
+// ═══════════════════════════════════════════
+function toggleDebugConsole() {
+  const debugConsole = document.getElementById('debug-console');
+  const debugLogs = document.getElementById('debug-logs');
+  const isVisible = debugConsole.style.display !== 'none';
+  
+  if (isVisible) {
+    debugConsole.style.display = 'none';
+  } else {
+    debugConsole.style.display = 'block';
+    updateDebugLogs();
+  }
+}
+
+function updateDebugLogs() {
+  const debugLogs = document.getElementById('debug-logs');
+  const errors = APIErrorLog.getErrors();
+  
+  if (errors.length === 0) {
+    debugLogs.innerHTML = '<pre>✅ No errors logged</pre>';
+    return;
+  }
+  
+  let html = '<pre style="margin: 0; color: #ff6b6b;">';
+  errors.slice(-10).reverse().forEach(err => {
+    html += `<div style="margin-bottom: 8px; border-bottom: 1px solid #333; padding-bottom: 4px;">
+      <strong>${err.timestamp}</strong>
+      ${err.method} ${err.endpoint}
+      ${err.error}
+      ${err.requestData ? `Data: ${err.requestData}` : ''}
+    </div>`;
+  });
+  html += '</pre>';
+  debugLogs.innerHTML = html;
+}
+
+function clearDebugLogs() {
+  APIErrorLog.clearErrors();
+  updateDebugLogs();
+  showToast('success', 'Logs Cleared', 'Debug logs have been cleared', '🧹');
+}
+
+function exportDebugLogs() {
+  const logs = APIErrorLog.exportErrors();
+  const blob = new Blob([logs], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `api-errors-${new Date().getTime()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('success', 'Exported', 'Debug logs exported to JSON file', '📥');
+}
+
+// Press Ctrl+D to toggle debug console
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.key === 'd') {
+    e.preventDefault();
+    toggleDebugConsole();
+  }
+});
+
+// ═══════════════════════════════════════════
+// PAGE INITIALIZATION
+// ═══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('📄 Page loaded, setting up event listeners...');
+  
+  // Set up role button listeners
+  document.querySelectorAll('.role-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      const role = this.textContent.trim().split('\n')[1] || 'Admin';
+      console.log('Role button clicked:', role);
+      selectRole(this, role);
+    });
+  });
+  
+  // Set up login button listener
+  const loginBtn = document.getElementById('login-btn');
+  if (loginBtn) {
+    loginBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      console.log('Login button clicked');
+      doLogin();
+    });
+  }
+  
+  console.log('✅ Event listeners set up successfully');
+  console.log('ℹ️ Initial role:', selectedRole);
+});
+</script>
+</body>
+</html>

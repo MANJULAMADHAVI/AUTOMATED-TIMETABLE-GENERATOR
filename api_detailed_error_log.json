@@ -1,0 +1,172 @@
+{
+  "timestamp": "2026-03-05T00:58:07.509771",
+  "results": [
+    {
+      "endpoint": "/",
+      "method": "GET",
+      "status": 200,
+      "passed": true,
+      "timestamp": "2026-03-05T00:58:09.560029",
+      "response": "{'departments': 'http://localhost:8000/api/departments/', 'subjects': 'http://localhost:8000/api/subjects/', 'faculty': 'http://localhost:8000/api/faculty/', 'rooms': 'http://localhost:8000/api/rooms/",
+      "error": null
+    },
+    {
+      "endpoint": "/departments/",
+      "method": "GET",
+      "status": 200,
+      "passed": true,
+      "timestamp": "2026-03-05T00:58:11.626408",
+      "response": "{'count': 4, 'next': None, 'previous': None, 'results': [{'id': 4, 'name': 'Civil Engineering', 'code': 'CE', 'description': '', 'created_at': '2026-03-04T16:38:50.727721Z'}, {'id': 1, 'name': 'Comput",
+      "error": null
+    },
+    {
+      "endpoint": "/subjects/",
+      "method": "GET",
+      "status": 200,
+      "passed": true,
+      "timestamp": "2026-03-05T00:58:13.695763",
+      "response": "{'count': 9, 'next': None, 'previous': None, 'results': [{'id': 9, 'code': 'CE101', 'name': 'Structural Analysis', 'department': 4, 'department_name': 'Civil Engineering', 'subject_type': 'Theory', 'c",
+      "error": null
+    },
+    {
+      "endpoint": "/faculty/",
+      "method": "GET",
+      "status": 200,
+      "passed": true,
+      "timestamp": "2026-03-05T00:58:15.795456",
+      "response": "{'count': 9, 'next': None, 'previous': None, 'results': [{'id': 7, 'user': {'id': 9, 'username': 'EMP007', 'email': 'EMP007@university.edu', 'first_name': 'Ms. Desai', 'last_name': 'Desai'}, 'employee",
+      "error": null
+    },
+    {
+      "endpoint": "/rooms/",
+      "method": "GET",
+      "status": 200,
+      "passed": true,
+      "timestamp": "2026-03-05T00:58:17.858545",
+      "response": "{'count': 6, 'next': None, 'previous': None, 'results': [{'id': 1, 'room_id': 'LH101', 'building': 'Academic', 'floor': 1, 'room_type': 'Classroom', 'capacity': 60, 'department': 1, 'department_name':",
+      "error": null
+    },
+    {
+      "endpoint": "/classes/",
+      "method": "GET",
+      "status": 200,
+      "passed": true,
+      "timestamp": "2026-03-05T00:58:19.958820",
+      "response": "{'count': 5, 'next': None, 'previous': None, 'results': [{'id': 5, 'class_id': 'CE-A', 'department': 4, 'department_name': 'Civil Engineering', 'semester': 3, 'student_count': 50, 'subjects_data': [{'",
+      "error": null
+    },
+    {
+      "endpoint": "/departments/",
+      "method": "GET",
+      "status": 200,
+      "passed": true,
+      "timestamp": "2026-03-05T00:58:22.052860",
+      "response": "{'count': 4, 'next': None, 'previous': None, 'results': [{'id': 4, 'name': 'Civil Engineering', 'code': 'CE', 'description': '', 'created_at': '2026-03-04T16:38:50.727721Z'}, {'id': 1, 'name': 'Comput",
+      "error": null
+    },
+    {
+      "endpoint": "/subjects/",
+      "method": "GET",
+      "status": 200,
+      "passed": true,
+      "timestamp": "2026-03-05T00:58:24.175086",
+      "response": "{'count': 9, 'next': None, 'previous': None, 'results': [{'id': 9, 'code': 'CE101', 'name': 'Structural Analysis', 'department': 4, 'department_name': 'Civil Engineering', 'subject_type': 'Theory', 'c",
+      "error": null
+    },
+    {
+      "endpoint": "/faculty/",
+      "method": "GET",
+      "status": 200,
+      "passed": true,
+      "timestamp": "2026-03-05T00:58:26.296190",
+      "response": "{'count': 9, 'next': None, 'previous': None, 'results': [{'id': 7, 'user': {'id': 9, 'username': 'EMP007', 'email': 'EMP007@university.edu', 'first_name': 'Ms. Desai', 'last_name': 'Desai'}, 'employee",
+      "error": null
+    },
+    {
+      "endpoint": "/rooms/",
+      "method": "GET",
+      "status": 200,
+      "passed": true,
+      "timestamp": "2026-03-05T00:58:28.349647",
+      "response": "{'count': 6, 'next': None, 'previous': None, 'results': [{'id': 1, 'room_id': 'LH101', 'building': 'Academic', 'floor': 1, 'room_type': 'Classroom', 'capacity': 60, 'department': 1, 'department_name':",
+      "error": null
+    },
+    {
+      "endpoint": "/classes/",
+      "method": "GET",
+      "status": 200,
+      "passed": true,
+      "timestamp": "2026-03-05T00:58:30.526786",
+      "response": "{'count': 5, 'next': None, 'previous': None, 'results': [{'id': 5, 'class_id': 'CE-A', 'department': 4, 'department_name': 'Civil Engineering', 'semester': 3, 'student_count': 50, 'subjects_data': [{'",
+      "error": null
+    },
+    {
+      "endpoint": "/timetables/",
+      "method": "GET",
+      "status": 200,
+      "passed": true,
+      "timestamp": "2026-03-05T00:58:32.583058",
+      "response": "{'count': 0, 'next': None, 'previous': None, 'results': []}",
+      "error": null
+    },
+    {
+      "endpoint": "/timetables/generate/",
+      "method": "POST",
+      "status": 400,
+      "passed": false,
+      "timestamp": "2026-03-05T00:58:34.682821",
+      "response": "{'name': ['This field is required.'], 'academic_year': ['This field is required.'], 'semester': ['This field is required.'], 'num_subjects': ['This field is required.'], 'num_faculty': ['This field is",
+      "error": null
+    },
+    {
+      "endpoint": "/departments/?search=CSE",
+      "method": "GET",
+      "status": 200,
+      "passed": true,
+      "timestamp": "2026-03-05T00:58:36.754041",
+      "response": "{'count': 1, 'next': None, 'previous': None, 'results': [{'id': 1, 'name': 'Computer Science & Engineering', 'code': 'CSE', 'description': '', 'created_at': '2026-03-04T16:38:50.703696Z'}]}",
+      "error": null
+    },
+    {
+      "endpoint": "/subjects/?search=Data",
+      "method": "GET",
+      "status": 200,
+      "passed": true,
+      "timestamp": "2026-03-05T00:58:38.865342",
+      "response": "{'count': 2, 'next': None, 'previous': None, 'results': [{'id': 1, 'code': 'CS101', 'name': 'Data Structures', 'department': 1, 'department_name': 'Computer Science & Engineering', 'subject_type': 'Th",
+      "error": null
+    },
+    {
+      "endpoint": "/faculty/?search=dr",
+      "method": "GET",
+      "status": 200,
+      "passed": true,
+      "timestamp": "2026-03-05T00:58:40.987531",
+      "response": "{'count': 4, 'next': None, 'previous': None, 'results': [{'id': 9, 'user': {'id': 11, 'username': 'EMP009', 'email': 'EMP009@university.edu', 'first_name': 'Dr. Gupta', 'last_name': 'Gupta'}, 'employe",
+      "error": null
+    },
+    {
+      "endpoint": "/timetables/?status=draft",
+      "method": "GET",
+      "status": 200,
+      "passed": true,
+      "timestamp": "2026-03-05T00:58:43.045737",
+      "response": "{'count': 0, 'next': None, 'previous': None, 'results': []}",
+      "error": null
+    },
+    {
+      "endpoint": "/logs/",
+      "method": "GET",
+      "status": 200,
+      "passed": true,
+      "timestamp": "2026-03-05T00:58:45.180847",
+      "response": "{'count': 0, 'next': None, 'previous': None, 'results': []}",
+      "error": null
+    }
+  ],
+  "summary": {
+    "total": 18,
+    "passed": 17,
+    "failed": 1
+  }
+}
